@@ -9,6 +9,7 @@ window.MTCarsData = (function () {
     VISITORS: 'mtcars_visitors_v2',
     LEADS: 'mtcars_leads_v2',
     SELLERS: 'mtcars_sellers_v2',
+    APPOINTMENTS: 'mtcars_appointments_v1',
     BOT_LOGS: 'mtcars_bot_logs_v2',
     BOT_CONFIG: 'mtcars_bot_config_v2',
     FIREBASE_CONFIG: 'mtcars_firebase_config_v2',
@@ -237,6 +238,9 @@ window.MTCarsData = (function () {
       garageName: "Centro Oeste Veículos MT",
       garageOwner: "Diretoria Centro Oeste",
       garageWhatsapp: "(65) 99999-9000",
+      garageBio: "Loja parceira credenciada em Cuiabá com mais de 12 anos de tradição. Estoque 100% revisado com laudo cautelar, financiamento facilitado na própria loja, alienação bancária e aceitação de cartas contempladas.",
+      garageYears: "12 anos de mercado",
+      garageRating: "4.9",
       captadorId: "seller_1",
       captadorName: "Cooperado 01 - Carlos",
       status: "Disponível",
@@ -289,6 +293,9 @@ window.MTCarsData = (function () {
       garageName: "Cuiabá Motors Select",
       garageOwner: "Marcos Vinícius",
       garageWhatsapp: "(65) 99612-4400",
+      garageBio: "Referência em picapes 4x4 e seminovos premium em Cuiabá-MT. Financiamento com taxas especiais direto na loja, avaliação justa na troca e transparência total na documentação.",
+      garageYears: "10 anos de mercado",
+      garageRating: "4.9",
       captadorId: "seller_1",
       captadorName: "Cooperado 01 - Carlos",
       status: "Disponível",
@@ -626,6 +633,9 @@ window.MTCarsData = (function () {
       garageName: "Cuiabá Motors Select",
       garageOwner: "Marcos Vinícius",
       garageWhatsapp: "(65) 99612-4400",
+      garageBio: "Referência em picapes 4x4 e seminovos premium em Cuiabá-MT. Financiamento com taxas especiais direto na loja, avaliação justa na troca e transparência total na documentação.",
+      garageYears: "10 anos de mercado",
+      garageRating: "4.9",
       captadorId: "seller_1",
       captadorName: "Cooperado 01 - Carlos",
       status: "Disponível",
@@ -942,6 +952,139 @@ window.MTCarsData = (function () {
     }
   ];
 
+  // Perfis Institucionais Padrão das Lojas Parceiras (Confiança + Procedência)
+  const STORE_PROFILES = {
+    "Centro Oeste Veículos MT": {
+      bio: "Loja parceira credenciada em Cuiabá com mais de 12 anos de tradição. Estoque revisado com laudo cautelar, financiamento e alienação direto na loja, aceitando também cartas contempladas e trocas sob avaliação.",
+      years: "12 anos de mercado",
+      rating: "4.9",
+      region: "Av. Fernando Corrêa • Cuiabá - MT"
+    },
+    "Cuiabá Motors Select": {
+      bio: "Especialista em picapes, SUVs e seminovos selecionados na capital. Equipe própria de crédito bancário na loja com aprovação ágil e atendimento personalizado via agendamento MT Car.",
+      years: "10 anos de mercado",
+      rating: "4.9",
+      region: "Av. do CPA • Cuiabá - MT"
+    },
+    "Norte Premium Veículos": {
+      bio: "Tradição no Nortão de Mato Grosso atendendo Sinop e região com veículos de procedência comprovada, financiamento direto com os principais bancos e avaliação justa no seu usado.",
+      years: "9 anos de mercado",
+      rating: "4.8",
+      region: "Av. Júlio Campos • Sinop - MT"
+    },
+    "Sul MT Veículos": {
+      bio: "Referência em Rondonópolis para camionetes diesel e utilitários do agro. Financiamento bancário e faturamento de cartas contempladas feitos diretamente com o time da loja.",
+      years: "14 anos de mercado",
+      rating: "4.9",
+      region: "Av. Fernando Corrêa • Rondonópolis - MT"
+    },
+    "Avenida Multimarcas": {
+      bio: "Loja verificada em Campo Verde com foco em seminovos de baixa quilometragem, garantia de motor e câmbio e negociação transparente direto com a gerência.",
+      years: "8 anos de mercado",
+      rating: "4.8",
+      region: "Centro • Campo Verde - MT"
+    },
+    "AgroCar Sorriso": {
+      bio: "Parceira oficial MT Car na capital do agronegócio. Veículos revisados, aprovação bancária facilitada na loja e estrutura completa para receber clientes agendados de toda a região.",
+      years: "11 anos de mercado",
+      rating: "4.9",
+      region: "Av. Tancredo Neves • Sorriso - MT"
+    },
+    "Leste Veículos Premium": {
+      bio: "Mais de uma década atendendo Primavera do Leste com seminovos selecionados, laudo aprovado e financiamento direto na loja com as melhores financeiras do Estado.",
+      years: "11 anos de mercado",
+      rating: "4.8",
+      region: "Av. Porto Alegre • Primavera do Leste - MT"
+    },
+    "BR-163 Motors": {
+      bio: "Destaque em Lucas do Rio Verde pela qualidade dos sedãs e picapes. Negociação direta com o lojista, financiamento facilitado e transparência total em cada veículo anunciado.",
+      years: "7 anos de mercado",
+      rating: "4.9",
+      region: "Av. Mato Grosso • Lucas do Rio Verde - MT"
+    },
+    "Serra Auto Multimarcas": {
+      bio: "Loja credenciada em Tangará da Serra com estoque periciado, financiamento bancário no local e avaliação transparente de carros e motos na troca.",
+      years: "9 anos de mercado",
+      rating: "4.8",
+      region: "Av. Brasil • Tangará da Serra - MT"
+    },
+    "Mutum Pickups & Cia": {
+      bio: "Especializada em camionetes 4x4 e veículos para cidade e fazenda em Nova Mutum. Atendimento VIP para clientes agendados pela MT Car e condições diferenciadas na loja.",
+      years: "10 anos de mercado",
+      rating: "4.9",
+      region: "Av. dos Uirapurus • Nova Mutum - MT"
+    },
+    "Aeroporto Veículos VG": {
+      bio: "Localização estratégica em Várzea Grande com amplo estoque de hatches e sedãs econômicos. Financiamento, alienação e transferência resolvidos direto pela equipe da loja.",
+      years: "13 anos de mercado",
+      rating: "4.8",
+      region: "Av. da FEB • Várzea Grande - MT"
+    }
+  };
+
+  function getStoreProfile(vehicle) {
+    const fallbackName = vehicle?.garageName || "Loja Parceira Verificada MT";
+    const city = vehicle?.city || "Mato Grosso";
+    const base = STORE_PROFILES[fallbackName] || {};
+    return {
+      name: fallbackName,
+      bio: vehicle?.garageBio || base.bio || `Loja parceira verificada pela MT Car em ${city} - MT. Estoque selecionado com procedência, financiamento, alienação e fechamento realizados diretamente com a loja.`,
+      years: vehicle?.garageYears || base.years || "Parceira Verificada MT Car",
+      rating: vehicle?.garageRating || base.rating || "4.9",
+      region: vehicle?.garageRegion || base.region || `${city} - MT`
+    };
+  }
+
+  // Agendamentos Iniciais de Visitas nas Lojas Parceiras (Função Central dos Cooperados!)
+  const INITIAL_APPOINTMENTS = [
+    {
+      id: "ag_seed_1",
+      protocol: "#AG-4021",
+      clientName: "Dr. Rafael Nogueira",
+      clientPhone: "(65) 99612-8877",
+      clientCity: "Cuiabá",
+      vehicleId: "veh_100",
+      vehicleRef: "#MT-100",
+      vehicleTitle: "Chevrolet Onix Sedan LTZ Automático (2025/26)",
+      vehiclePrice: 95800,
+      garageName: "Centro Oeste Veículos MT",
+      garageOwner: "Diretoria Centro Oeste",
+      garageWhatsapp: "(65) 99999-9000",
+      garageCity: "Cuiabá",
+      date: new Date().toISOString().slice(0, 10),
+      period: "Tarde (14h às 17h)",
+      paymentIntent: "Financiamento na Loja",
+      status: "Agendado", // Agendado | Confirmado c/ Loja | Visitou a Loja | Fechou na Loja
+      sellerId: "seller_1",
+      sellerName: "Vendedor 01 - Carlos",
+      notes: "Cliente quer ver o Onix LTZ presencialmente e simular financiamento direto com o gerente da loja.",
+      createdAt: "Hoje, 10:15"
+    },
+    {
+      id: "ag_seed_2",
+      protocol: "#AG-4022",
+      clientName: "Fazendeiro João Batista",
+      clientPhone: "(66) 99984-3210",
+      clientCity: "Sinop",
+      vehicleId: "veh_101",
+      vehicleRef: "#MT-101",
+      vehicleTitle: "Toyota Hilux SRX 2.8 Turbo Diesel 4x4 (2023)",
+      vehiclePrice: 259900,
+      garageName: "Cuiabá Motors Select",
+      garageOwner: "Marcos Vinícius",
+      garageWhatsapp: "(65) 99612-4400",
+      garageCity: "Cuiabá",
+      date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      period: "Manhã (09h às 11h30)",
+      paymentIntent: "Troca + Financiamento na Loja",
+      status: "Confirmado c/ Loja",
+      sellerId: "seller_2",
+      sellerName: "Vendedor 02 - Mariana",
+      notes: "Levará Hilux SRV 2018 para avaliação presencial na Cuiabá Motors Select.",
+      createdAt: "Hoje, 11:40"
+    }
+  ];
+
   // Logs iniciais do Robô de Retargeting WhatsApp
   const INITIAL_BOT_LOGS = [
     {
@@ -1048,6 +1191,7 @@ window.MTCarsData = (function () {
       visitors: loadOrSeed(STORAGE_KEYS.VISITORS, INITIAL_VISITORS),
       leads: loadOrSeed(STORAGE_KEYS.LEADS, INITIAL_LEADS),
       sellers: loadOrSeed(STORAGE_KEYS.SELLERS, INITIAL_SELLERS),
+      appointments: loadOrSeed(STORAGE_KEYS.APPOINTMENTS, INITIAL_APPOINTMENTS),
       botLogs: loadOrSeed(STORAGE_KEYS.BOT_LOGS, INITIAL_BOT_LOGS),
       botConfig: loadOrSeed(STORAGE_KEYS.BOT_CONFIG, INITIAL_BOT_CONFIG),
       stats: loadOrSeed(STORAGE_KEYS.STATS, INITIAL_STATS)
@@ -1223,6 +1367,9 @@ window.MTCarsData = (function () {
     INITIAL_VEHICLES,
     INITIAL_VISITORS,
     INITIAL_LEADS,
+    INITIAL_APPOINTMENTS,
+    STORE_PROFILES,
+    getStoreProfile,
     INITIAL_BOT_LOGS,
     INITIAL_BOT_CONFIG,
     INITIAL_STATS,

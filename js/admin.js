@@ -814,6 +814,12 @@ window.MTCarsAdmin = (function () {
                    </div>`
             }
             <button
+              onclick="MTCarsAdmin.copyMarketingPost('${v.id}')"
+              class="py-2 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-extrabold text-xs transition shadow"
+            >
+              📢 Copiar Divulgação
+            </button>
+            <button
               onclick="MTCarsAdmin.openStockMatchModal('${v.id}')"
               class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500 border border-amber-500/40 text-amber-300 hover:text-zinc-950 font-bold text-xs transition"
             >
@@ -937,6 +943,8 @@ window.MTCarsAdmin = (function () {
         document.getElementById("new-veh-garage-name").value = v.garageName;
         document.getElementById("new-veh-garage-owner").value = v.garageOwner;
         document.getElementById("new-veh-garage-phone").value = v.garageWhatsapp;
+        const bioInput = document.getElementById("new-veh-garage-bio");
+        if (bioInput) bioInput.value = v.garageBio || Data.getStoreProfile(v).bio;
         document.getElementById("new-veh-captador").value = v.captadorId || "seller_1";
         document.getElementById("new-veh-image").value = v.image;
         document.getElementById("new-veh-desc").value = v.description || "";
@@ -1015,6 +1023,7 @@ window.MTCarsAdmin = (function () {
     const garageName = document.getElementById("new-veh-garage-name")?.value.trim() || "Garagem Parceira MT";
     const garageOwner = document.getElementById("new-veh-garage-owner")?.value.trim() || "Responsável Garagem";
     const garageWhatsapp = document.getElementById("new-veh-garage-phone")?.value.trim() || "(65) 99999-1111";
+    const garageBio = document.getElementById("new-veh-garage-bio")?.value.trim() || `Loja parceira verificada MT Car em ${city} - MT. Negociação, financiamento e alienação diretamente com o lojista.`;
     const captadorId = document.getElementById("new-veh-captador")?.value || "seller_1";
     const sellerObj = App.state.sellers.find((s) => s.id === captadorId) || App.state.sellers[0];
     const uploadedGallery = Array.isArray(App.state.uploadedAdminPhotos) && App.state.uploadedAdminPhotos.length > 0
@@ -1050,6 +1059,7 @@ window.MTCarsAdmin = (function () {
           garageName,
           garageOwner,
           garageWhatsapp,
+          garageBio,
           captadorId,
           captadorName: sellerObj.fullTitle,
           image,
@@ -1080,6 +1090,7 @@ window.MTCarsAdmin = (function () {
         garageName,
         garageOwner,
         garageWhatsapp,
+        garageBio,
         captadorId,
         captadorName: sellerObj.fullTitle,
         status: "Disponível",
@@ -1217,14 +1228,90 @@ window.MTCarsAdmin = (function () {
   // ABA 4: CRM KANBAN E FILA DE LEADS (5 COLUNAS INTERATIVAS)
   // =========================================================================
   const KANBAN_COLUMNS = [
-    { id: "visiting", title: "👀 Visitando / Capturados", badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
+    { id: "visiting", title: "👀 Leads Capturados", badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/40" },
     { id: "bot_contacted", title: "🤖 Abordados pelo Robô", badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40" },
-    { id: "in_service", title: "💬 Em Atendimento", badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
-    { id: "financing", title: "📑 Ficha em Análise", badgeColor: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
-    { id: "closed_won", title: "🏆 Venda Fechada", badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" }
+    { id: "in_service", title: "💬 Em Atendimento (Cooperado)", badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/40" },
+    { id: "financing", title: "📅 Visita Agendada na Loja", badgeColor: "bg-orange-500/20 text-orange-300 border-orange-500/40" },
+    { id: "closed_won", title: "🏆 Fechado na Loja", badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" }
   ];
 
+  function renderAppointmentsStrip() {
+    const container = document.getElementById("crm-appointments-list");
+    if (!container) return;
+    const appts = App.state.appointments || [];
+    if (appts.length === 0) {
+      container.innerHTML = `<div class="col-span-full text-xs text-zinc-400 p-3 rounded-xl bg-zinc-950 border border-zinc-800">Nenhuma visita agendada ainda. Quando um cliente clicar em "📅 Agendar" na vitrine, o protocolo VIP aparecerá aqui!</div>`;
+      return;
+    }
+
+    container.innerHTML = appts.slice(0, 9).map((ag) => {
+      const statusBadge =
+        ag.status === "Fechou na Loja"
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500 text-zinc-950 text-[10px] font-black">🏆 FECHOU NA LOJA</span>`
+          : ag.status === "Visitou a Loja"
+          ? `<span class="px-2 py-0.5 rounded bg-blue-600 text-white keep-white-text text-[10px] font-black">📍 VISITOU A LOJA</span>`
+          : ag.status === "Confirmado c/ Loja"
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">✔ CONFIRMADO C/ LOJA</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-black">⏳ AGENDADO</span>`;
+
+      const storeMsg = `Fala *${ag.garageOwner}* (${ag.garageName}), aqui é da equipe *MT Car*! 📅\n\nEstamos confirmando o agendamento VIP do cliente:\n🎟️ *Protocolo:* ${ag.protocol}\n👤 *Cliente:* ${ag.clientName} (${ag.clientPhone})\n🚘 *Veículo:* ${ag.vehicleTitle} (${ag.vehicleRef})\n🗓️ *Data/Horário:* ${ag.date} • ${ag.period}\n💳 *Negociação na Loja:* ${ag.paymentIntent}\n\nPode deixar o carro separado para receber nosso cliente agendado?`;
+
+      return `
+        <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono font-black text-amber-400">${ag.protocol}</span>
+            ${statusBadge}
+          </div>
+          <div>
+            <div class="font-extrabold text-white">${ag.clientName} <span class="text-zinc-400 font-normal">(${ag.clientPhone})</span></div>
+            <div class="text-blue-400 font-bold truncate">🚘 ${ag.vehicleTitle}</div>
+            <div class="text-zinc-300">🏪 Loja: <strong>${ag.garageName}</strong> (${ag.garageCity}-MT)</div>
+            <div class="text-zinc-400">🗓️ ${ag.date} • ${ag.period} • <strong>${ag.paymentIntent}</strong></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-800">
+            <a
+              href="https://wa.me/${App.cleanPhoneDigits(ag.garageWhatsapp)}?text=${encodeURIComponent(storeMsg)}"
+              target="_blank"
+              onclick="MTCarsAdmin.updateAppointmentStatus('${ag.id}', 'Confirmado c/ Loja')"
+              class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-[11px] transition"
+            >
+              📲 Avisar Loja
+            </a>
+            <button
+              type="button"
+              onclick="MTCarsAdmin.updateAppointmentStatus('${ag.id}', 'Visitou a Loja')"
+              class="px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-[11px] transition"
+            >
+              📍 Visitou
+            </button>
+            <button
+              type="button"
+              onclick="MTCarsAdmin.updateAppointmentStatus('${ag.id}', 'Fechou na Loja')"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-[11px] transition"
+            >
+              🏆 Fechou
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateAppointmentStatus(apptId, newStatus) {
+    App.loadStateFromStorage();
+    const ag = (App.state.appointments || []).find((a) => a.id === apptId);
+    if (!ag) return;
+    ag.status = newStatus;
+    if (newStatus === "Fechou na Loja") {
+      window.MTCarsRealtime.playSound("sale_closed");
+    }
+    App.persistAll();
+    renderAppointmentsStrip();
+    App.showToast(`📅 Protocolo ${ag.protocol} atualizado para: ${newStatus}!`, "emerald");
+  }
+
   function renderCrmTab() {
+    renderAppointmentsStrip();
     const board = document.getElementById("crm-kanban-board");
     const sellerFilterEl = document.getElementById("admin-crm-seller-filter");
 
@@ -1519,12 +1606,17 @@ window.MTCarsAdmin = (function () {
 
     grid.innerHTML = App.state.sellers.map((s) => {
       const progressPct = Math.min(100, Math.round(((Number(s.comissoesGeradas) || 0) / (Number(s.metaMensal) || 50000)) * 100));
+      const docs = s.documents || {};
+      const docCount = [docs.rgFront, docs.rgBack, docs.residence].filter(Boolean).length;
+      const docsBadge = docCount >= 2
+        ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold">📂 Pasta OK (${docCount}/3)</span>`
+        : `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[10px] font-extrabold">📂 Docs (${docCount}/3)</span>`;
 
       return `
         <div class="glass-panel rounded-2xl p-5 border border-zinc-800 hover:border-zinc-700 transition space-y-4">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-white font-black text-base shadow-lg">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-white keep-white-text font-black text-base shadow-lg">
                 ${s.avatar}
               </div>
               <div>
@@ -1533,14 +1625,18 @@ window.MTCarsAdmin = (function () {
                 <span class="text-xs text-zinc-400 block">📍 Base: ${s.city} - MT</span>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[11px] font-bold">
-              🟢 Ativo
-            </span>
+            <div class="flex flex-col items-end gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold">
+                🟢 Ativo
+              </span>
+              ${docsBadge}
+            </div>
           </div>
 
           <div class="text-xs text-zinc-400 space-y-1 bg-zinc-950/80 p-3 rounded-xl border border-zinc-800/80">
             <div>📧 E-mail: <span class="text-zinc-200 font-mono">${s.email}</span></div>
             <div>📱 WhatsApp: <span class="text-zinc-200 font-mono">${s.whatsapp}</span></div>
+            ${s.cpf ? `<div>🪪 CPF: <span class="text-zinc-200 font-mono">${s.cpf}</span></div>` : ""}
           </div>
 
           <div class="grid grid-cols-3 gap-2 text-center">
@@ -1550,11 +1646,11 @@ window.MTCarsAdmin = (function () {
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <span class="text-lg font-black text-amber-400 block">${s.carrosCaptados}</span>
-              <span class="text-[10px] text-zinc-400">Carros Captados</span>
+              <span class="text-[10px] text-zinc-400">Lojas/Carros</span>
             </div>
             <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
               <span class="text-lg font-black text-emerald-400 block">${s.vendasRealizadas}</span>
-              <span class="text-[10px] text-zinc-400">Vendas</span>
+              <span class="text-[10px] text-zinc-400">Fechamentos</span>
             </div>
           </div>
 
@@ -1573,23 +1669,217 @@ window.MTCarsAdmin = (function () {
             </div>
           </div>
 
-          <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/80">
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
+            <button
+              onclick="MTCarsAdmin.openCooperadoDocsModal('${s.id}')"
+              class="col-span-2 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs transition shadow"
+            >
+              📂 Pasta de Documentos (RG/CNH & Comprovante)
+            </button>
             <button
               onclick="MTCarsAdmin.openEditSellerModal('${s.id}')"
-              class="flex-1 py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-200 transition"
+              class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-200 transition"
             >
-              ✏️ Editar Vendedor / Meta
+              ✏️ Editar / Meta
             </button>
             <button
               onclick="MTCarsAdmin.switchActiveSeller('${s.id}')"
-              class="py-2 px-3 rounded-xl bg-blue-700/20 hover:bg-blue-700 border border-blue-500/40 text-blue-300 hover:text-white text-xs font-bold transition"
+              class="py-2 px-2.5 rounded-xl bg-blue-700/20 hover:bg-blue-700 border border-blue-500/40 text-blue-300 hover:text-white text-xs font-bold transition"
             >
-              Operar como ${s.code.split(" ")[1]}
+              Operar Perfil
             </button>
           </div>
         </div>
       `;
     }).join("");
+  }
+
+  // =========================================================================
+  // KIT DIVULGAÇÃO 1-CLIQUE (TEXTO PRONTO P/ WHATSAPP, STATUS E INSTAGRAM)
+  // =========================================================================
+  function copyMarketingPost(vehicleId) {
+    const v = App.state.vehicles.find((item) => item.id === vehicleId);
+    if (!v) return;
+    const store = Data.getStoreProfile(v);
+    const fipeDiff = Math.max(0, Number(v.priceFipe) - Number(v.priceSale));
+    const link = window.location.href.split("?")[0];
+
+    const postText = `🔥 *OPORTUNIDADE EM ${v.city.toUpperCase()} - MT* 🔥\n\n🚘 *${v.title} (${v.year})*\n📍 *Loja Parceira Verificada:* ${store.name}\n📊 *Quilometragem:* ${Number(v.km).toLocaleString("pt-BR")} km • ${v.transmission} • ${v.fuel}\n💰 *Valor:* ${App.formatBRL(v.priceSale)}${fipeDiff > 0 ? ` (${App.formatBRL(fipeDiff)} ABAIXO DA FIPE!)` : ""}\n\n✅ Financiamento facilitado direto na loja\n✅ Aceitamos Carta de Crédito Contemplada\n✅ Avaliação do seu usado na troca\n\n📅 *Clique aqui para ver todas as fotos em tela cheia e agendar sua visita VIP:*\n👉 ${link}\n\n_Divulgação Oficial MT Car • Ref: ${v.ref}_`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(postText).then(() => {
+        App.showToast(`📢 Anúncio do ${v.title} copiado! Só colar no WhatsApp, Status ou Instagram!`, "emerald");
+      }).catch(() => {
+        window.prompt("Copie o texto de divulgação abaixo:", postText);
+      });
+    } else {
+      window.prompt("Copie o texto de divulgação abaixo:", postText);
+    }
+  }
+
+  // =========================================================================
+  // PASTA DIGITAL DE DOCUMENTOS DOS COOPERADOS + NOVO COOPERADO
+  // =========================================================================
+  function openCooperadoDocsModal(sellerId) {
+    App.loadStateFromStorage();
+    const s = App.state.sellers.find((item) => item.id === sellerId);
+    if (!s) return;
+    if (!s.documents) s.documents = {};
+
+    const modal = document.getElementById("cooperado-docs-modal");
+    const titleEl = document.getElementById("cooperado-docs-title");
+    const contentEl = document.getElementById("cooperado-docs-content");
+    if (!modal || !contentEl) return;
+
+    if (titleEl) titleEl.textContent = `📂 Pasta Digital — ${s.name} (${s.code})`;
+
+    const slots = [
+      { key: "rgFront", label: "🪪 RG ou CNH (Frente)", desc: "Foto legível do documento oficial com foto" },
+      { key: "rgBack", label: "🪪 RG ou CNH (Verso)", desc: "Verso do documento ou CPF" },
+      { key: "residence", label: "🏠 Comprovante de Residência", desc: "Conta de água, luz ou internet recente" }
+    ];
+
+    contentEl.innerHTML = `
+      <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div>
+          <strong class="text-white text-sm">${s.name}</strong> • <span class="text-amber-400 font-bold">${s.city} - MT</span>
+          <div class="text-zinc-400">📱 ${s.whatsapp} • 📧 ${s.email} ${s.cpf ? `• CPF: ${s.cpf}` : ""}</div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-blue-700/20 border border-blue-500/40 text-blue-300 font-bold">
+          Pasta: /cooperados/${s.id}
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        ${slots.map((slot) => {
+          const imgData = s.documents[slot.key];
+          return `
+            <div class="p-3.5 rounded-2xl bg-zinc-950 border ${imgData ? "border-emerald-500/60" : "border-zinc-800"} space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1">
+                <div class="text-xs font-extrabold text-white">${slot.label}</div>
+                <div class="text-[10px] text-zinc-400">${slot.desc}</div>
+              </div>
+              ${
+                imgData
+                  ? `<a href="${imgData}" target="_blank" class="block rounded-xl overflow-hidden border border-emerald-500/50 h-28 bg-zinc-900">
+                       <img src="${imgData}" alt="${slot.label}" class="w-full h-full object-cover" />
+                     </a>
+                     <span class="text-[10px] font-bold text-emerald-400 block">✔ Documento arquivado na pasta</span>`
+                  : `<div class="h-28 rounded-xl border-2 border-dashed border-zinc-700 flex items-center justify-center text-[11px] text-zinc-500 text-center p-2">
+                       Aguardando envio da foto
+                     </div>`
+              }
+              <label class="block w-full py-2 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-extrabold text-[11px] text-center cursor-pointer transition">
+                <span>${imgData ? "🔄 Substituir Foto" : "📸 Enviar Foto"}</span>
+                <input type="file" accept="image/*" class="hidden" onchange="MTCarsAdmin.uploadCooperadoDoc('${s.id}', '${slot.key}', this)" />
+              </label>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function closeCooperadoDocsModal() {
+    const modal = document.getElementById("cooperado-docs-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  async function uploadCooperadoDoc(sellerId, docKey, inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    App.showToast("📄 Compactando e arquivando documento na pasta do cooperado...", "amber");
+    const dataUrl = await App.compressImageFileToDataUrl(file, 900, 0.8);
+    App.loadStateFromStorage();
+    const s = App.state.sellers.find((item) => item.id === sellerId);
+    if (!s) return;
+    if (!s.documents) s.documents = {};
+    s.documents[docKey] = dataUrl;
+    App.persistAll();
+    openCooperadoDocsModal(sellerId);
+    renderSellersTab();
+    App.showToast(`✅ Documento salvo com sucesso na pasta de ${s.name}!`, "emerald");
+  }
+
+  function openNewCooperadoModal() {
+    App.populateCityDropdowns();
+    const citySel = document.getElementById("new-coop-city");
+    if (citySel && App.state.cities?.length) {
+      citySel.innerHTML = App.state.cities.map((c) => `<option value="${c}">${c} - MT</option>`).join("");
+      citySel.value = "Cuiabá";
+    }
+    const modal = document.getElementById("new-cooperado-modal");
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  }
+
+  function closeNewCooperadoModal() {
+    const modal = document.getElementById("new-cooperado-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  async function submitNewCooperadoForm(e) {
+    if (e) e.preventDefault();
+    App.loadStateFromStorage();
+
+    const name = (document.getElementById("new-coop-name")?.value || "").trim();
+    const cpf = (document.getElementById("new-coop-cpf")?.value || "").trim();
+    const whatsapp = (document.getElementById("new-coop-phone")?.value || "").trim();
+    const city = document.getElementById("new-coop-city")?.value || "Cuiabá";
+    const email = (document.getElementById("new-coop-email")?.value || "").trim();
+
+    if (!name || !whatsapp) {
+      App.showToast("⚠️ Preencha o nome e WhatsApp do cooperado.", "amber");
+      return;
+    }
+
+    const docs = {};
+    const rgFile = document.getElementById("new-coop-doc-rg")?.files?.[0];
+    const compFile = document.getElementById("new-coop-doc-comp")?.files?.[0];
+    if (rgFile) docs.rgFront = await App.compressImageFileToDataUrl(rgFile, 900, 0.8);
+    if (compFile) docs.residence = await App.compressImageFileToDataUrl(compFile, 900, 0.8);
+
+    const nextNum = String(App.state.sellers.length + 1).padStart(2, "0");
+    const initials = name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "MT";
+
+    const newSeller = {
+      id: "seller_" + Date.now(),
+      code: `Cooperado ${nextNum}`,
+      name,
+      cpf,
+      fullTitle: `Cooperado ${nextNum} - ${name.split(" ")[0]}`,
+      email: email || `cooperado${nextNum}@mtcar.com.br`,
+      password: "123456",
+      whatsapp,
+      city,
+      status: "online",
+      avatar: initials,
+      color: "from-blue-700 to-emerald-600",
+      leadsAssumidosHoje: 0,
+      carrosCaptados: 0,
+      vendasRealizadas: 0,
+      comissoesGeradas: 0,
+      metaMensal: 50000,
+      documents: docs
+    };
+
+    App.state.sellers.push(newSeller);
+    App.persistAll();
+    closeNewCooperadoModal();
+    renderSellerHeader();
+    renderSellersTab();
+    App.showToast(`✅ ${newSeller.fullTitle} cadastrado com pasta de documentos criada!`, "emerald");
   }
 
   function openEditSellerModal(sellerId) {
@@ -2290,7 +2580,15 @@ window.MTCarsAdmin = (function () {
     closeDealCalculatorModal,
     recalcDealSimulator,
     cooperadoAddPhotosToVehicle,
-    renderStoresTab
+    renderStoresTab,
+    copyMarketingPost,
+    updateAppointmentStatus,
+    openCooperadoDocsModal,
+    closeCooperadoDocsModal,
+    uploadCooperadoDoc,
+    openNewCooperadoModal,
+    closeNewCooperadoModal,
+    submitNewCooperadoForm
   };
 })();
 

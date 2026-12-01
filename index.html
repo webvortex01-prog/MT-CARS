@@ -96,7 +96,7 @@
               <span
                 class="px-2 py-0.5 rounded bg-emerald-500 text-zinc-950 text-[10px] font-extrabold uppercase">Mato Grosso</span>
             </div>
-            <p class="text-[11px] text-zinc-200">Portal Estadual de Veículos & Motos • 142 Municípios de MT</p>
+            <p class="text-[11px] text-zinc-200">Divulgação Oficial, Leads & Agendamentos VIP nas Melhores Lojas de MT</p>
           </div>
         </a>
 
@@ -358,10 +358,8 @@
     <footer class="border-t border-zinc-900 bg-zinc-950 py-8 px-4 text-xs text-zinc-500">
       <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <strong class="text-white font-display">MT CARS</strong> — Plataforma Estadual de Intermediação Automotiva do
-          Mato Grosso.
-          <span class="block text-[11px] text-zinc-600">Visão Pública Blindada: Dados das garagens parceiras são
-            restritos à Central de Vendedores.</span>
+          <strong class="text-white font-display">MT CAR</strong> — Portal Estadual de Divulgação, Leads e Agendamentos Automotivos do Mato Grosso.
+          <span class="block text-[11px] text-zinc-600">Negociação final, financiamento e alienação realizados diretamente com as Lojas Parceiras Verificadas.</span>
         </div>
         <div class="flex items-center gap-4">
           <button onclick="MTCarsApp.openLeadGateModal('Receba Ofertas Exclusivas Abaixo da FIPE no WhatsApp')"
@@ -778,15 +776,32 @@
       </section>
 
       <!-- ====================================================================
-           ABA 4: CRM KANBAN E FILA DE LEADS (5 COLUNAS)
+           ABA 4: CRM KANBAN, LEADS & AGENDA DE VISITAS NAS LOJAS PARCEIRAS
            ==================================================================== -->
       <section id="admin-panel-crm" class="hidden space-y-5">
+        <!-- Painel de Agendamentos VIP nas Lojas Parceiras -->
+        <div class="glass-panel rounded-2xl p-5 border-2 border-amber-500/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase">
+                📅 CENTRAL DE AGENDAMENTOS NAS LOJAS PARCEIRAS
+              </span>
+              <h3 class="text-base font-black text-white mt-1">
+                Visitas Agendadas pelos Cooperados & Portal MT Car (Com Protocolo VIP)
+              </h3>
+              <p class="text-xs text-zinc-400">
+                Confirme o horário com o lojista pelo WhatsApp e acompanhe se o cliente compareceu e fechou negócio na loja!
+              </p>
+            </div>
+          </div>
+          <div id="crm-appointments-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </div>
+
         <div
           class="glass-panel rounded-2xl p-4 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-extrabold text-white">CRM Kanban Estadual MT Cars (Arraste os cards ou clique em
-              Avançar)</h3>
-            <p class="text-xs text-zinc-400">Acompanhe desde a visita ao vivo até a aprovação de ficha e comissão gerada
+            <h3 class="text-base font-extrabold text-white">CRM Kanban Estadual MT Car (Leads & Agendamentos)</h3>
+            <p class="text-xs text-zinc-400">Arraste os cards ou clique em Avançar: do Lead Capturado até o Agendamento e Fechamento na Loja Parceira
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -795,7 +810,7 @@
               class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none" />
             <select id="admin-crm-seller-filter" onchange="MTCarsAdmin.renderCrmTab()"
               class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-              <option value="">Todos os 8 Vendedores</option>
+              <option value="">Todos os Cooperados</option>
             </select>
             <select id="admin-crm-city-filter" onchange="MTCarsAdmin.renderCrmTab()"
               class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
@@ -809,9 +824,21 @@
       </section>
 
       <!-- ====================================================================
-           ABA 5: GESTÃO DOS 8 VENDEDORES E COMISSÕES
+           ABA 5: GESTÃO DOS COOPERADOS, DOCUMENTOS E COMISSÕES
            ==================================================================== -->
       <section id="admin-panel-sellers" class="hidden space-y-6">
+        <div class="glass-panel rounded-2xl p-4 border border-blue-500/40 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-black uppercase text-amber-400">Equipe Comercial & Pasta Digital de Documentos</span>
+            <h3 class="text-base font-black text-white">Cooperados Credenciados MT Car (Cadastro + RG/CNH + Comprovante)</h3>
+            <p class="text-xs text-zinc-400">Função dos cooperados: cadastrar lojistas, fotografar/divulgar veículos, atender leads e agendar visitas nas lojas.</p>
+          </div>
+          <button onclick="MTCarsAdmin.openNewCooperadoModal()"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition flex items-center gap-1.5">
+            <span>➕ Cadastrar Novo Cooperado (+ Docs)</span>
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="glass-panel rounded-2xl p-5 border border-zinc-800">
             <span class="text-xs font-bold uppercase text-zinc-400 block">Total de Vendas da Equipe (Mês)</span>
@@ -1112,6 +1139,12 @@
             </div>
           </div>
 
+          <div>
+            <label class="text-[11px] font-bold text-amber-300 block mb-1">📝 Apresentação da Loja Parceira (Aparece na Ficha do Carro p/ Passar Confiança)</label>
+            <textarea id="new-veh-garage-bio" rows="2" placeholder="Ex: Mais de 10 anos em Cuiabá, estoque com laudo cautelar, financiamento e alienação facilitados direto na loja..."
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+          </div>
+
           <div class="pt-2 border-t border-zinc-800/80 space-y-2">
             <label class="text-[11px] font-extrabold text-emerald-400 block">
               📸 Enviar Várias Fotos Direto da Galeria do Celular / Computador (Até 12 Fotos HD)
@@ -1252,7 +1285,12 @@
           </div>
         </div>
         <div>
-          <label class="text-xs font-bold text-zinc-400 block mb-1">Valor de Repasse da Loja (R$)</label>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">📝 Apresentação Curta da Sua Loja (Aparece nos seus carros)</label>
+          <textarea id="sell-car-store-bio" rows="2" placeholder="Ex: Há 10 anos em Cuiabá com financiamento facilitado, veículos periciados e garantia..."
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">Valor Anunciado do Veículo (R$)</label>
           <input id="sell-car-price" type="number" required placeholder="Ex: 245000"
             class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
         </div>
@@ -1448,6 +1486,160 @@
     <!-- Barra Inferior de Miniaturas (Filmstrip) -->
     <div class="px-4 py-2.5 rounded-2xl bg-zinc-950/90 border border-zinc-800">
       <div id="lightbox-thumbs" class="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto py-1"></div>
+    </div>
+  </div>
+
+  <!-- 14. MODAL DE AGENDAMENTO DE VISITA VIP NA LOJA PARCEIRA -->
+  <div id="schedule-visit-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border-2 border-amber-500/50 shadow-2xl relative space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-400">Agendamento VIP MT Car • Sem Custo</span>
+          <h3 class="text-lg font-black text-white">📅 Agendar Visita na Loja Parceira</h3>
+        </div>
+        <button onclick="MTCarsApp.closeScheduleVisitModal()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="sched-vehicle-summary"></div>
+
+      <form onsubmit="MTCarsApp.submitScheduleVisitForm(event)" class="space-y-3">
+        <input id="sched-vehicle-id" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Seu Nome Completo</label>
+            <input id="sched-client-name" type="text" required placeholder="Ex: João Paulo"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Seu WhatsApp (DDD 65/66)</label>
+            <input id="sched-client-phone" type="tel" required oninput="this.value=MTCarsApp.maskPhone(this.value)"
+              placeholder="(65) 99999-9999"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Data Preferida da Visita</label>
+            <input id="sched-date" type="date" required
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Período</label>
+            <select id="sched-period"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Manhã (08h30 às 11h30)">Manhã (08h30 às 11h30)</option>
+              <option value="Tarde (14h às 17h30)" selected>Tarde (14h às 17h30)</option>
+              <option value="Sábado Manhã (08h30 às 12h)">Sábado Manhã (08h30 às 12h)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">Como pretende negociar direto com a loja?</label>
+          <select id="sched-payment"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="Financiamento direto na Loja">🏦 Financiamento direto na Loja</option>
+            <option value="Pagamento À Vista (PIX/TED)">💵 Pagamento À Vista (PIX/TED)</option>
+            <option value="Carta de Crédito Contemplada (Consórcio)">📜 Carta de Crédito Contemplada (Consórcio)</option>
+            <option value="Carro/Moto na Troca + Diferença">🔄 Carro/Moto na Troca (Sob Avaliação na Loja)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">Observação (Opcional — ex: modelo do usado na troca)</label>
+          <input id="sched-notes" type="text" placeholder="Ex: Quero levar meu Gol 2019 para avaliação na loja..."
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/40 text-[11px] text-zinc-300">
+          🎟️ Ao confirmar, geramos seu <strong>Protocolo VIP MT Car</strong> e nosso cooperado confirma com a loja para deixar o veículo separado pra você!
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow-xl transition">
+          🎟️ Confirmar Agendamento VIP e Gerar Protocolo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 15. MODAL PASTA DIGITAL DE DOCUMENTOS DO COOPERADO (RG/CNH + COMPROVANTE) -->
+  <div id="cooperado-docs-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border-2 border-blue-500/50 shadow-2xl relative space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-400">Pasta Digital Confidencial • Diretoria MT Car</span>
+          <h3 id="cooperado-docs-title" class="text-lg font-black text-white">📂 Documentos do Cooperado</h3>
+        </div>
+        <button onclick="MTCarsAdmin.closeCooperadoDocsModal()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div id="cooperado-docs-content" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 16. MODAL CADASTRAR NOVO COOPERADO (+ FOTOS DOS DOCUMENTOS) -->
+  <div id="new-cooperado-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border-2 border-amber-500/50 shadow-2xl relative space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-400">Credenciamento de Equipe MT Car</span>
+          <h3 class="text-lg font-black text-white">➕ Cadastrar Novo Cooperado</h3>
+        </div>
+        <button onclick="MTCarsAdmin.closeNewCooperadoModal()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="MTCarsAdmin.submitNewCooperadoForm(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Nome Completo</label>
+            <input id="new-coop-name" type="text" required placeholder="Ex: Gabriel Silva"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">CPF</label>
+            <input id="new-coop-cpf" type="text" required placeholder="000.000.000-00"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">WhatsApp Oficial</label>
+            <input id="new-coop-phone" type="tel" required oninput="this.value=MTCarsApp.maskPhone(this.value)"
+              placeholder="(65) 99999-9999"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Cidade de Atuação (MT)</label>
+            <select id="new-coop-city"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Cuiabá">Cuiabá - MT</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">E-mail de Acesso</label>
+          <input id="new-coop-email" type="email" required placeholder="cooperado@mtcar.com.br"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/40 space-y-2">
+          <label class="text-xs font-extrabold text-emerald-400 block">
+            📄 Anexar Fotos dos Documentos (RG/CNH + Comprovante)
+          </label>
+          <input id="new-coop-doc-rg" type="file" accept="image/*"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-zinc-950" />
+          <input id="new-coop-doc-comp" type="file" accept="image/*"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white" />
+          <span class="text-[10px] text-zinc-400 block">1º campo: RG ou CNH • 2º campo: Comprovante de Residência (você também pode subir depois na Pasta Digital).</span>
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition">
+          💾 Cadastrar Cooperado e Criar Pasta de Documentos
+        </button>
+      </form>
     </div>
   </div>
 

@@ -16,6 +16,7 @@ window.MTCarsApp = (function () {
     visitors: [],
     leads: [],
     sellers: [],
+    appointments: [],
     botLogs: [],
     botConfig: {},
     stats: {},
@@ -91,6 +92,7 @@ window.MTCarsApp = (function () {
     state.visitors = window.MTCarsData.loadOrSeed(STORAGE_KEYS.VISITORS, window.MTCarsData.INITIAL_VISITORS);
     state.leads = window.MTCarsData.loadOrSeed(STORAGE_KEYS.LEADS, window.MTCarsData.INITIAL_LEADS);
     state.sellers = window.MTCarsData.loadOrSeed(STORAGE_KEYS.SELLERS, window.MTCarsData.INITIAL_SELLERS);
+    state.appointments = window.MTCarsData.loadOrSeed(STORAGE_KEYS.APPOINTMENTS, window.MTCarsData.INITIAL_APPOINTMENTS);
     state.botLogs = window.MTCarsData.loadOrSeed(STORAGE_KEYS.BOT_LOGS, window.MTCarsData.INITIAL_BOT_LOGS);
     state.botConfig = window.MTCarsData.loadOrSeed(STORAGE_KEYS.BOT_CONFIG, window.MTCarsData.INITIAL_BOT_CONFIG);
     state.stats = window.MTCarsData.loadOrSeed(STORAGE_KEYS.STATS, window.MTCarsData.INITIAL_STATS);
@@ -126,6 +128,7 @@ window.MTCarsApp = (function () {
     window.MTCarsData.save(STORAGE_KEYS.VISITORS, state.visitors);
     window.MTCarsData.save(STORAGE_KEYS.LEADS, state.leads);
     window.MTCarsData.save(STORAGE_KEYS.SELLERS, state.sellers);
+    window.MTCarsData.save(STORAGE_KEYS.APPOINTMENTS, state.appointments);
     window.MTCarsData.save(STORAGE_KEYS.BOT_LOGS, state.botLogs);
     window.MTCarsData.save(STORAGE_KEYS.BOT_CONFIG, state.botConfig);
     window.MTCarsData.save(STORAGE_KEYS.STATS, state.stats);
@@ -485,15 +488,21 @@ window.MTCarsApp = (function () {
             <div class="p-4">
               <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
                 <span class="font-semibold text-blue-400 uppercase tracking-wide">${v.category}</span>
-                <span class="text-emerald-400 font-medium">✔ Laudo Aprovado</span>
+                <span class="text-emerald-400 font-medium">✔ Loja Verificada</span>
               </div>
 
               <h3
                 onclick="MTCarsApp.openVehicleDetail('${v.id}')"
-                class="text-base font-extrabold text-white group-hover:text-blue-400 transition line-clamp-1 cursor-pointer mb-2"
+                class="text-base font-extrabold text-white group-hover:text-blue-400 transition line-clamp-1 cursor-pointer mb-1.5"
               >
                 ${v.title}
               </h3>
+
+              <!-- Identificação da Loja Parceira (Passa Confiança na Vitrine!) -->
+              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800/90 text-[11px] mb-2.5">
+                <span class="font-bold text-zinc-200 truncate">🏪 ${v.garageName || "Loja Parceira MT"}</span>
+                <span class="text-amber-400 font-bold shrink-0">⭐ ${window.MTCarsData.getStoreProfile(v).rating}</span>
+              </div>
 
               <!-- Linha Única de Especificações (Prática e Sem Poluição) -->
               <div class="flex items-center gap-2 text-xs text-zinc-400 pb-3 mb-3 border-b border-zinc-800/80">
@@ -506,28 +515,36 @@ window.MTCarsApp = (function () {
                 <span>${v.fuel}</span>
               </div>
 
-              <!-- Preço Claro + Parcela -->
+              <!-- Preço Claro + Parcela Estimada na Loja -->
               <div class="flex items-baseline justify-between">
                 <div>
-                  <span class="text-[10px] uppercase tracking-wider text-zinc-400 block">Valor à Vista</span>
+                  <span class="text-[10px] uppercase tracking-wider text-zinc-400 block">Valor Anunciado</span>
                   <span class="text-xl font-black text-white">${formatBRL(v.priceSale)}</span>
                 </div>
                 <div class="text-right">
                   <span class="text-[10px] text-zinc-400 block">FIPE: <del>${formatBRL(v.priceFipe)}</del></span>
-                  <span class="text-xs font-bold text-emerald-400">48x ${formatBRL(estInstallment)}</span>
+                  <span class="text-xs font-bold text-emerald-400">Est. 48x ${formatBRL(estInstallment)}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Botão Prático -->
-          <div class="px-4 pb-4">
+          <!-- Botões Práticos: Ver Ficha + Agendar Visita -->
+          <div class="px-4 pb-4 flex items-center gap-2">
             <button
               onclick="MTCarsApp.openVehicleDetail('${v.id}')"
-              class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs flex items-center justify-center gap-2 transition"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs flex items-center justify-center gap-1.5 transition"
             >
-              <span>Simular Parcelas e Ver Ficha</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span>Ver Ficha & Loja</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); MTCarsApp.openScheduleVisitModal('${v.id}');"
+              title="Agendar Visita VIP na Loja"
+              class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition shrink-0 shadow"
+            >
+              <span>📅 Agendar</span>
             </button>
           </div>
         </article>
@@ -595,6 +612,7 @@ window.MTCarsApp = (function () {
 
     const content = document.getElementById("vehicle-detail-content");
     const galleryImgs = Array.isArray(v.gallery) && v.gallery.length ? v.gallery : [v.image];
+    const storeProfile = window.MTCarsData.getStoreProfile(v);
     state.currentDetailPhotoIdx = 0;
 
     content.innerHTML = `
@@ -708,6 +726,45 @@ window.MTCarsApp = (function () {
             </div>
           </div>
 
+          <!-- CARTÃO OFICIAL DA LOJA PARCEIRA VERIFICADA (CONFIANÇA E TRANSPARÊNCIA TOTAL) -->
+          <div class="glass-panel rounded-2xl p-5 border-2 border-blue-600/50 space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800 pb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-lg shrink-0">
+                  🏪
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-black uppercase">
+                      ✔ Loja Parceira Verificada MT Car
+                    </span>
+                    <span class="text-[11px] font-bold text-amber-400">⭐ ${storeProfile.rating} • ${storeProfile.years}</span>
+                  </div>
+                  <h3 class="text-lg font-black text-white mt-0.5">${storeProfile.name}</h3>
+                  <span class="text-xs text-zinc-400">📍 ${storeProfile.region}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="MTCarsApp.openScheduleVisitModal('${v.id}')"
+                class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition flex items-center gap-1.5 shrink-0"
+              >
+                <span>📅 Agendar Visita nesta Loja</span>
+              </button>
+            </div>
+
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              ${storeProfile.bio}
+            </p>
+
+            <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 flex items-start gap-2">
+              <span class="text-sm leading-none">🤝</span>
+              <span>
+                <strong>Como funciona com a MT Car:</strong> Nós fazemos a divulgação oficial e o seu <strong>agendamento VIP</strong> com atendimento prioritário. Toda a <strong>negociação final, financiamento, alienação e documentação</strong> são fechados diretamente com o lojista <strong>${storeProfile.name}</strong>!
+              </span>
+            </div>
+          </div>
+
           <div class="glass-panel rounded-2xl p-5 border-2 border-amber-500/40">
             <div class="flex items-center justify-between mb-2">
               <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
@@ -721,31 +778,28 @@ window.MTCarsApp = (function () {
                 <span class="text-lg font-bold text-white">${formatBRL(v.priceFipe)}</span>
               </div>
               <div class="p-3 rounded-xl bg-zinc-950 border border-emerald-500/50">
-                <span class="text-xs text-emerald-400 font-bold block">Preço Exclusivo MT Car</span>
+                <span class="text-xs text-emerald-400 font-bold block">Valor Anunciado na Loja</span>
                 <span class="text-lg font-extrabold text-white">${formatBRL(v.priceSale)}</span>
               </div>
             </div>
-            <p class="text-xs text-zinc-300 mt-3">
-              🔒 <strong>Blindagem de Negócio MT Car:</strong> Veículo vistoriado presencialmente em <strong>${v.city} - MT</strong>. Pagamento seguro diretamente na transferência com intermediação jurídica completa.
-            </p>
           </div>
 
-          <!-- MÓDULO EXCLUSIVO: 4 FORMAS DE NEGOCIAÇÃO INDEPENDENTES NA MT CAR -->
+          <!-- MÓDULO EXCLUSIVO: 4 FORMAS DE NEGOCIAÇÃO DIRETO COM A LOJA PARCEIRA -->
           <div class="glass-panel rounded-2xl p-5 border-2 border-blue-500/40 space-y-4">
             <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
               <span class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                💳 MODALIDADES DE COMPRA ACEITAS NA MT CAR
+                💳 FORMAS DE NEGOCIAÇÃO DIRETO COM A LOJA
               </span>
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-extrabold">
-                100% Descomplicado
+                Fechamento com o Lojista
               </span>
             </div>
 
-            <!-- Alerta Jurídico Importante: Alienação Única -->
+            <!-- Alerta Transparente: Alienação e Financiamento Direto na Loja -->
             <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/40 text-[11px] text-blue-200 flex items-start gap-2.5">
               <span class="text-base leading-none">⚖️</span>
               <p class="leading-relaxed">
-                <strong>Regra de Alienação Financeira:</strong> Cada veículo só pode ter uma única alienação no Detran. Ou seja, você compra via <strong>Financiamento Bancário</strong> OU via <strong>Carta de Crédito Contemplada</strong> (não se misturam). Se sua carta contemplada ou entrada cobrir parte do valor, a diferença é quitada à vista ou pelo seu usado na troca!
+                <strong>Transparência Total:</strong> Financiamento, alienação e fechamento são realizados diretamente pela loja parceira <strong>${storeProfile.name}</strong>. Por lei, o veículo aceita apenas uma alienação (Financiamento Bancário <strong>OU</strong> Carta de Crédito Contemplada).
               </p>
             </div>
 
@@ -757,7 +811,7 @@ window.MTCarsApp = (function () {
                   <span>1. Pagamento À Vista</span>
                 </div>
                 <p class="text-[11px] text-zinc-400 leading-snug">
-                  TED ou PIX direto na transferência segura. Liberação imediata com vistoria e garantia jurídica MT Car.
+                  TED ou PIX diretamente na conta da loja parceira no ato da transferência segura do veículo.
                 </p>
               </div>
 
@@ -765,10 +819,10 @@ window.MTCarsApp = (function () {
               <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1">
                 <div class="flex items-center gap-2 text-white font-extrabold">
                   <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">🏦</span>
-                  <span>2. Financiamento Bancário</span>
+                  <span>2. Financiamento na Loja</span>
                 </div>
                 <p class="text-[11px] text-zinc-400 leading-snug">
-                  Até 60x com os maiores bancos (Santander, BV, Safra, Itaú, Sicredi MT). O carro fica alienado ao banco que financiou.
+                  A loja parceira aprova sua ficha com os principais bancos (Santander, BV, Safra, Itaú, Sicredi) em até 60x com alienação direta.
                 </p>
               </div>
 
@@ -777,15 +831,15 @@ window.MTCarsApp = (function () {
                 <div class="flex flex-wrap items-center justify-between gap-1">
                   <div class="flex items-center gap-2 text-white font-extrabold">
                     <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs">📜</span>
-                    <span class="text-amber-300">3. Cartas de Crédito Contempladas (Aceitamos & Vendemos Cotas)</span>
+                    <span class="text-amber-300">3. Cartas de Crédito Contempladas (Consórcio)</span>
                   </div>
                   <span class="px-2 py-0.5 rounded bg-amber-500 text-zinc-950 font-black text-[10px] uppercase">
-                    Cota Própria ou da MT Car
+                    Aceitamos & Comercializamos
                   </span>
                 </div>
                 <p class="text-[11px] text-zinc-300 leading-relaxed">
-                  <strong>• Você já tem uma carta contemplada?</strong> Nós faturamos o veículo diretamente nela (Porto Seguro, Caixa, Sicredi, Bradesco, Rodobens, etc.). O veículo é alienado à administradora do consórcio.<br>
-                  <strong>• Quer comprar uma cota já contemplada?</strong> A MT Car também comercializa cartas de crédito contempladas prontas para faturar! Fale com nossos consultores.
+                  <strong>• Já tem carta contemplada?</strong> O faturamento e alienação são feitos direto entre a loja e sua administradora.<br>
+                  <strong>• Quer adquirir uma carta contemplada?</strong> Nossos cooperados também apresentam cotas contempladas disponíveis para compra.
                 </p>
               </div>
 
@@ -794,14 +848,14 @@ window.MTCarsApp = (function () {
                 <div class="flex flex-wrap items-center justify-between gap-1">
                   <div class="flex items-center gap-2 text-white font-extrabold">
                     <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">🔄</span>
-                    <span class="text-emerald-300">4. Carro ou Moto na Troca (Sob Avaliação)</span>
+                    <span class="text-emerald-300">4. Carro ou Moto na Troca (Sob Avaliação na Loja)</span>
                   </div>
                   <span class="px-2 py-0.5 rounded bg-emerald-500 text-zinc-950 font-black text-[10px] uppercase">
-                    Entrada Facilitada
+                    Avaliação Presencial
                   </span>
                 </div>
                 <p class="text-[11px] text-zinc-300 leading-relaxed">
-                  Seu usado entra como pagamento! Pode ser usado como entrada no financiamento ou para abater a diferença do valor caso sua carta de crédito seja menor que o preço do veículo. Avaliação transparente em todo o MT.
+                  Agende sua visita para levar seu usado até a loja parceira e receber uma avaliação presencial justa para abater na entrada ou na diferença da carta!
                 </p>
               </div>
             </div>
@@ -1039,11 +1093,19 @@ window.MTCarsApp = (function () {
             </div>
 
             <button
-              onclick="MTCarsApp.requestSpecialistFromSimulator('${v.id}')"
-              class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 transition"
+              type="button"
+              onclick="MTCarsApp.openScheduleVisitModal('${v.id}')"
+              class="w-full py-3.5 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm shadow-xl flex items-center justify-center gap-2 transition"
             >
-              <i data-lucide="message-circle" class="w-5 h-5"></i>
-              <span id="btn-submit-sim-text">Aprovar Esta Simulação no WhatsApp</span>
+              <span>📅 Agendar Visita VIP na Loja (${storeProfile.name})</span>
+            </button>
+
+            <button
+              onclick="MTCarsApp.requestSpecialistFromSimulator('${v.id}')"
+              class="w-full py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs shadow flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span id="btn-submit-sim-text">Enviar Pré-Simulação p/ Consultor MT Car</span>
             </button>
           </div>
         </div>
@@ -1710,6 +1772,7 @@ window.MTCarsApp = (function () {
   function submitSellMyCarForm(e) {
     if (e) e.preventDefault();
     const storeName = document.getElementById("sell-car-store")?.value.trim() || "Loja Parceira MT";
+    const storeBio = document.getElementById("sell-car-store-bio")?.value.trim() || "";
     const owner = document.getElementById("sell-car-owner")?.value.trim();
     const phone = document.getElementById("sell-car-phone")?.value.trim();
     const city = document.getElementById("sell-car-city")?.value || "Cuiabá";
@@ -1754,6 +1817,7 @@ window.MTCarsApp = (function () {
       garageName: storeName,
       garageOwner: owner,
       garageWhatsapp: phone,
+      garageBio: storeBio || `Loja parceira verificada MT Car em ${city} - MT. Negociação, financiamento e alienação diretamente com o lojista.`,
       captadorId: waitCooperadoPhotos ? null : "seller_1",
       captadorName: waitCooperadoPhotos ? "📸 Aberto p/ Cooperado Fotografar na Loja" : `Lojista Parceiro (${allPhotos.length} fotos)`,
       photoStatus: waitCooperadoPhotos ? "pending_photos" : "complete",
@@ -1815,27 +1879,206 @@ window.MTCarsApp = (function () {
     ) || state.leads[0];
 
     const stageLabels = {
-      visiting: "1. Simulação Recebida na Central MT Cars",
-      bot_contacted: "2. Proposta Alternativa Enviada no WhatsApp",
-      in_service: "3. Consultor Exclusivo Designado para seu Atendimento",
-      financing: "4. Ficha em Análise Bancária & Laudo Cautelar",
-      closed_won: "5. Venda Concluída & Veículo Liberado"
+      visiting: "1. Lead Capturado na Central MT Car",
+      bot_contacted: "2. Atendimento Automático Enviado no WhatsApp",
+      in_service: "3. Cooperado MT Car em Atendimento",
+      financing: "4. Visita Agendada na Loja Parceira",
+      closed_won: "5. Negócio Fechado Direto com a Loja Parceira"
     };
 
-    box.innerHTML = `
-      <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-400">PROTOCOLO DE INTERMEDIAÇÃO MT CARS</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Ativo</span>
+    const matchedAppt = (state.appointments || []).find(
+      (a) =>
+        (searchVal && a.clientPhone.includes(searchVal)) ||
+        (state.currentClient && a.clientName.toLowerCase() === state.currentClient.name.toLowerCase())
+    );
+
+    const apptHtml = matchedAppt
+      ? `
+        <div class="p-3.5 rounded-xl bg-amber-500/15 border-2 border-amber-500/50 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-400">📅 VISITA AGENDADA • PROTOCOLO ${matchedAppt.protocol}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500 text-zinc-950 text-[10px] font-black">${matchedAppt.status}</span>
+          </div>
+          <div class="text-xs font-bold text-white">🏪 Loja: ${matchedAppt.garageName} (${matchedAppt.garageCity}-MT)</div>
+          <div class="text-xs text-zinc-300">🗓️ Data: <strong>${matchedAppt.date}</strong> • ${matchedAppt.period}</div>
+          <div class="text-[11px] text-zinc-400">Apresente o protocolo <strong>${matchedAppt.protocol}</strong> na loja para atendimento prioritário!</div>
         </div>
-        <div class="text-sm text-white font-bold">${matchedLead.name} • ${matchedLead.city} - MT</div>
-        <div class="text-xs text-zinc-300">Veículo de interesse: <strong class="text-white">${matchedLead.vehicleTitle}</strong> (${formatBRL(matchedLead.vehiclePrice)})</div>
-        <div class="text-xs text-zinc-400">Condição registrada: Entrada de <strong class="text-emerald-400">${formatBRL(matchedLead.downPayment)}</strong> em ${matchedLead.installments}x • Troca: ${matchedLead.tradeIn}</div>
-        <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-amber-300 font-semibold">
-          Status Atual: ${stageLabels[matchedLead.stage] || "Em Andamento"} (${matchedLead.sellerName})
+      `
+      : "";
+
+    box.innerHTML = `
+      <div class="space-y-3">
+        ${apptHtml}
+        <div class="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-400">PROTOCOLO DE ATENDIMENTO MT CAR</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">Ativo</span>
+          </div>
+          <div class="text-sm text-white font-bold">${matchedLead.name} • ${matchedLead.city} - MT</div>
+          <div class="text-xs text-zinc-300">Veículo de interesse: <strong class="text-white">${matchedLead.vehicleTitle}</strong> (${formatBRL(matchedLead.vehiclePrice)})</div>
+          <div class="text-xs text-zinc-400">Pré-simulação: Entrada de <strong class="text-emerald-400">${formatBRL(matchedLead.downPayment)}</strong> em ${matchedLead.installments}x • Troca: ${matchedLead.tradeIn}</div>
+          <div class="p-3 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-amber-300 font-semibold">
+            Status Atual: ${stageLabels[matchedLead.stage] || "Em Andamento"} (${matchedLead.sellerName})
+          </div>
         </div>
       </div>
     `;
+  }
+
+  // =========================================================================
+  // AGENDAMENTO DE VISITA VIP NA LOJA PARCEIRA (GERA PROTOCOLO #AG-XXXX)
+  // =========================================================================
+  function openScheduleVisitModal(vehicleId) {
+    const v = state.vehicles.find((item) => item.id === vehicleId) || state.vehicles[0];
+    if (!v) return;
+    const storeProfile = window.MTCarsData.getStoreProfile(v);
+
+    const modal = document.getElementById("schedule-visit-modal");
+    if (!modal) return;
+
+    const vehIdEl = document.getElementById("sched-vehicle-id");
+    const summaryEl = document.getElementById("sched-vehicle-summary");
+    const nameEl = document.getElementById("sched-client-name");
+    const phoneEl = document.getElementById("sched-client-phone");
+    const dateEl = document.getElementById("sched-date");
+
+    if (vehIdEl) vehIdEl.value = v.id;
+    if (nameEl && state.currentClient?.name) nameEl.value = state.currentClient.name;
+    if (phoneEl && state.currentClient?.whatsapp) phoneEl.value = state.currentClient.whatsapp;
+    if (dateEl) {
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      dateEl.value = tomorrow;
+    }
+
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800">
+          <img src="${v.image}" class="w-20 h-14 rounded-lg object-cover border border-zinc-700 shrink-0" alt="${v.title}" />
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-white truncate">${v.title} (${v.year})</div>
+            <div class="text-xs font-extrabold text-emerald-400">${formatBRL(v.priceSale)} • ${v.ref}</div>
+            <div class="text-[11px] text-amber-400 font-bold truncate">🏪 ${storeProfile.name} (${v.city}-MT)</div>
+          </div>
+        </div>
+      `;
+    }
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    trackVisitorAction(`📅 Abriu Agendamento de Visita na Loja ${storeProfile.name} para ${v.title}`, v);
+  }
+
+  function closeScheduleVisitModal() {
+    const modal = document.getElementById("schedule-visit-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  function submitScheduleVisitForm(e) {
+    if (e) e.preventDefault();
+    loadStateFromStorage();
+
+    const vehicleId = document.getElementById("sched-vehicle-id")?.value;
+    const v = state.vehicles.find((item) => item.id === vehicleId) || state.vehicles[0];
+    if (!v) return;
+
+    const clientName = (document.getElementById("sched-client-name")?.value || "").trim();
+    const clientPhone = (document.getElementById("sched-client-phone")?.value || "").trim();
+    const dateVal = document.getElementById("sched-date")?.value || new Date().toISOString().slice(0, 10);
+    const periodVal = document.getElementById("sched-period")?.value || "Tarde (14h às 17h)";
+    const paymentVal = document.getElementById("sched-payment")?.value || "Financiamento na Loja";
+    const notesVal = (document.getElementById("sched-notes")?.value || "").trim();
+
+    if (clientName.length < 2 || clientPhone.replace(/\D/g, "").length < 10) {
+      showToast("⚠️ Preencha seu Nome e WhatsApp com DDD para gerar o Protocolo VIP!", "amber");
+      return;
+    }
+
+    // Salva cliente identificado automaticamente
+    state.currentClient = {
+      name: clientName,
+      whatsapp: clientPhone,
+      city: state.currentClient?.city || v.city,
+      capturedAt: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER_LEAD, JSON.stringify(state.currentClient));
+    updateClientHeaderStatus();
+
+    const protocol = "#AG-" + Math.floor(4100 + Math.random() * 5800);
+    const assignedSeller = state.sellers.find((s) => s.id === v.captadorId) || state.sellers[0];
+
+    const newAppt = {
+      id: "ag_" + Date.now(),
+      protocol,
+      clientName,
+      clientPhone,
+      clientCity: state.currentClient.city || v.city,
+      vehicleId: v.id,
+      vehicleRef: v.ref,
+      vehicleTitle: `${v.title} (${v.year})`,
+      vehiclePrice: v.priceSale,
+      garageName: v.garageName || "Loja Parceira MT",
+      garageOwner: v.garageOwner || "Gerente da Loja",
+      garageWhatsapp: v.garageWhatsapp || "(65) 99999-9000",
+      garageCity: v.city,
+      date: dateVal,
+      period: periodVal,
+      paymentIntent: paymentVal,
+      status: "Agendado",
+      sellerId: assignedSeller.id,
+      sellerName: assignedSeller.fullTitle,
+      notes: notesVal || `Visita agendada pelo portal MT Car (${paymentVal}).`,
+      createdAt: "Agora mesmo"
+    };
+
+    if (!Array.isArray(state.appointments)) state.appointments = [];
+    state.appointments.unshift(newAppt);
+
+    // Também cria/atualiza Lead direto na etapa "Visita Agendada na Loja" (financing)
+    const existingLead = state.leads.find((l) => l.whatsapp === clientPhone && l.vehicleId === v.id);
+    if (existingLead) {
+      existingLead.stage = "financing";
+      existingLead.notes = `📅 VISITA AGENDADA (${protocol}) na loja ${v.garageName} em ${dateVal} (${periodVal}) • ${paymentVal}.`;
+    } else {
+      state.leads.unshift({
+        id: "lead_ag_" + Date.now(),
+        visitorId: LIVE_CLIENT_VISITOR_ID,
+        name: clientName,
+        whatsapp: clientPhone,
+        city: state.currentClient.city || v.city,
+        stage: "financing",
+        vehicleId: v.id,
+        vehicleTitle: `${v.title} (${v.year})`,
+        vehiclePrice: v.priceSale,
+        downPayment: state.simulator?.downPayment || Math.round(v.priceSale * 0.3),
+        installments: state.simulator?.installments || 48,
+        tradeIn: paymentVal,
+        sellerId: assignedSeller.id,
+        sellerName: assignedSeller.fullTitle,
+        createdAt: "Agora mesmo",
+        notes: `📅 PROTOCOLO ${protocol} — Visita agendada na loja ${v.garageName} (${v.city}-MT) dia ${dateVal} (${periodVal}).`
+      });
+    }
+
+    state.stats.leadsCapturedToday = (Number(state.stats.leadsCapturedToday) || 34) + 1;
+    persistAll();
+
+    trackVisitorAction(
+      `📅 AGENDOU VISITA VIP (${protocol}) na loja ${v.garageName}: ${v.title} • ${dateVal} (${periodVal})`,
+      v
+    );
+    window.MTCarsRealtime.playSound("sale_closed");
+    window.MTCarsRealtime.emit("APPOINTMENT_CREATED", { appointment: newAppt });
+
+    closeScheduleVisitModal();
+    closeVehicleDetailModal();
+    showToast(`✅ Visita Agendada! Seu Protocolo VIP é ${protocol}. Confirmando no WhatsApp do cooperado!`, "emerald");
+
+    const msg = `Olá Central MT Car! Acabei de agendar uma visita pelo portal! 📅\n\n🎟️ *Protocolo VIP:* ${protocol}\n👤 *Cliente:* ${clientName}\n🚘 *Veículo:* ${v.title} (${v.year}) - ${v.ref}\n🏪 *Loja Parceira:* ${v.garageName} (${v.city}-MT)\n🗓️ *Data/Período:* ${dateVal} • ${periodVal}\n💳 *Intenção na Loja:* ${paymentVal}\n${notesVal ? `📝 *Obs:* ${notesVal}\n` : ""}\nPode confirmar meu horário com a loja?`;
+    const sellerDigits = cleanPhoneDigits(assignedSeller.whatsapp || "65999110101");
+    window.open(`https://wa.me/${sellerDigits}?text=${encodeURIComponent(msg)}`, "_blank");
   }
 
   function switchViewMode(targetMode, skipLoginModal = false) {
@@ -2384,6 +2627,9 @@ window.MTCarsApp = (function () {
     closeFullscreenLightbox,
     handleMultiPhotoUpload,
     setQuickBrandFilter,
+    openScheduleVisitModal,
+    closeScheduleVisitModal,
+    submitScheduleVisitForm,
     compressImageFileToDataUrl
   };
 })();

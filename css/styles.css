@@ -121,10 +121,17 @@ html.theme-light .text-amber-300 {
 
 html.theme-light .text-sky-300,
 html.theme-light .text-sky-400,
+html.theme-light .text-blue-200,
 html.theme-light .text-blue-300,
 html.theme-light .text-blue-400,
 html.theme-light .text-blue-500 {
   color: #0038a8 !important;
+}
+
+html.theme-light .bg-blue-950\/40 {
+  background-color: #eff6ff !important;
+  border-color: #93c5fd !important;
+  color: #1e3a8a !important;
 }
 
 html.theme-light .text-purple-300,
