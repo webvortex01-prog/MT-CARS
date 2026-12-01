@@ -2357,53 +2357,52 @@ window.MTCarsAdmin = (function () {
     fileInput.click();
   }
 
-  // 6. ABA 6 EXCLUSIVA DO DONO: PÁGINA EXCLUSIVA DE LOJAS PARCEIRAS CADASTRADAS
+  // 6. ABA 6: CADASTRO DE LOJAS PARCEIRAS + GERAÇÃO DE LOGIN E SENHA PRÓPRIOS
+  // Diretoria vê TODAS as lojas do Estado; Cooperado cadastra novas lojas e vê as que ele captou!
   function renderStoresTab() {
     const container = document.getElementById("admin-stores-exclusive-container");
     if (!container) return;
 
+    App.loadStateFromStorage();
     const currentSeller = App.state.currentSeller || App.state.sellers[0];
     const isDirector = Boolean(currentSeller.isDirector);
 
-    if (!isDirector) {
-      container.innerHTML = `
-        <div class="glass-panel rounded-3xl p-10 text-center max-w-2xl mx-auto border-2 border-amber-500/60 space-y-4">
-          <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center mx-auto text-amber-400 text-2xl font-black">
-            👑
-          </div>
-          <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase">
-            Área Restrita — Exclusividade do Dono / Diretoria MT Car
-          </span>
-          <h3 class="text-2xl font-black text-white">
-            Relação Confidencial de Lojas Parceiras Cadastradas
-          </h3>
-          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            Você está visualizando o painel como <strong>${currentSeller.fullTitle}</strong> (Cooperado). Conforme a regra de sigilo da <strong>MT Car</strong>, a página com a lista completa das Lojas Parceiras, donos e telefones diretos é de <strong>exclusividade do Dono (Diretor Geral)</strong>.
-          </p>
-          <div class="pt-2">
-            <button
-              onclick="MTCarsAdmin.switchActiveSeller('director_master')"
-              class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs uppercase tracking-wider shadow-lg transition"
-            >
-              👑 Alternar para Visão do Dono (Diretor Geral - RD) Agora
-            </button>
-          </div>
-        </div>
-      `;
-      return;
-    }
+    const allRegisteredStores = Array.isArray(App.state.partnerStores) ? App.state.partnerStores : [];
 
-    // Agrupa todas as Lojas Parceiras cadastradas no sistema
+    // Sincroniza lojas de veículos que ainda não estejam na lista de partnerStores
     const storesMap = {};
-    App.state.vehicles.forEach((v) => {
-      const key = v.garageName || "Loja Parceira MT";
+    allRegisteredStores.forEach((st) => {
+      storesMap[st.name.toLowerCase()] = {
+        ...st,
+        vehicles: [],
+        appointmentsCount: 0,
+        totalSaleValue: 0,
+        totalRepasseValue: 0,
+        totalCommission: 0,
+        pendingPhotosCount: 0
+      };
+    });
+
+    (App.state.vehicles || []).forEach((v) => {
+      const key = (v.garageName || "Loja Parceira MT").toLowerCase();
       if (!storesMap[key]) {
+        const slug = (v.garageName || "loja").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14) || "parceira";
         storesMap[key] = {
-          name: key,
+          id: "store_auto_" + slug,
+          name: v.garageName || "Loja Parceira MT",
           owner: v.garageOwner || "Lojista Parceiro",
+          cnpj: "Em validação",
           whatsapp: v.garageWhatsapp || "(65) 99999-0000",
           city: v.city || "Cuiabá",
+          region: `${v.city || "Cuiabá"} - MT`,
+          bio: Data.getStoreProfile(v).bio,
+          loginEmail: `${slug}@loja.mtcar.com`,
+          password: "123456",
+          captadorId: v.captadorId || "seller_1",
+          captadorName: v.captadorName || "Equipe MT Car",
+          status: "Ativa",
           vehicles: [],
+          appointmentsCount: 0,
           totalSaleValue: 0,
           totalRepasseValue: 0,
           totalCommission: 0,
@@ -2419,119 +2418,267 @@ window.MTCarsAdmin = (function () {
       }
     });
 
-    const storesList = Object.values(storesMap);
-    const totalStores = storesList.length;
-    const totalPendingPhotos = storesList.reduce((acc, s) => acc + s.pendingPhotosCount, 0);
-    const totalGuaranteedMargin = storesList.reduce((acc, s) => acc + s.totalCommission, 0);
+    (App.state.appointments || []).forEach((ag) => {
+      const key = (ag.garageName || "").toLowerCase();
+      if (storesMap[key]) storesMap[key].appointmentsCount += 1;
+    });
+
+    const fullList = Object.values(storesMap);
+    // Diretoria vê TODAS as lojas do Estado; Cooperado vê as lojas que ELE cadastrou/captou!
+    const visibleStores = isDirector
+      ? fullList
+      : fullList.filter((s) => s.captadorId === currentSeller.id);
+
+    const totalStores = visibleStores.length;
+    const totalPendingPhotos = visibleStores.reduce((acc, s) => acc + s.pendingPhotosCount, 0);
+    const totalAppointments = visibleStores.reduce((acc, s) => acc + s.appointmentsCount, 0);
+
+    const tabBadge = document.getElementById("tab-badge-stores");
+    if (tabBadge) tabBadge.textContent = String(visibleStores.length);
 
     container.innerHTML = `
       <div class="space-y-6">
-        <!-- Banner Exclusivo do Dono -->
+        <!-- Banner Gestão de Lojas Parceiras & Logins Próprios -->
         <div class="glass-panel rounded-2xl p-5 border-2 border-amber-500/60 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase">
-              👑 PÁGINA EXCLUSIVA DO DONO (OCULTA PARA CLIENTES E COOPERADOS)
+              ${isDirector ? "👑 VISÃO DIRETORIA — TODAS AS LOJAS PARCEIRAS DE MT" : `🏪 CARTEIRA DO COOPERADO (${currentSeller.fullTitle})`}
             </span>
             <h3 class="text-xl font-black text-white mt-1">
-              Central Confidencial das Lojas Parceiras Credenciadas no Mato Grosso
+              Cadastro de Lojistas Parceiros & Geração de Login Exclusivo
             </h3>
             <p class="text-xs text-zinc-300">
-              Controle total de todas as garagens/lojas cadastradas, contato direto dos lojistas e veículos aguardando fotos dos cooperados.
+              ${isDirector
+                ? "Visualize todas as lojas do Estado, logins/senhas individuais de cada lojista e agendamentos gerados."
+                : "Cadastre novas lojas parceiras aqui! O sistema gera na hora um login e senha exclusivos para o lojista acessar a área dele. (Você visualiza apenas as lojas da sua carteira.)"}
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button
-              onclick="MTCarsApp.openSellMyCarModal()"
-              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition"
+              onclick="MTCarsAdmin.openNewStoreModal()"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow-lg transition flex items-center gap-1.5"
             >
-              🏪 + Cadastrar Veículo de Lojista (Com ou Sem Fotos)
+              <span>🏪 + Cadastrar Nova Loja Parceira (Gerar Login)</span>
             </button>
+            ${
+              !isDirector
+                ? `<button
+                     onclick="MTCarsAdmin.switchActiveSeller('director_master')"
+                     class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-400 font-bold text-xs transition"
+                   >
+                     👑 Ver Todas (Modo Dono)
+                   </button>`
+                : ""
+            }
           </div>
         </div>
 
         <!-- KPIs das Lojas Parceiras -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="glass-panel rounded-2xl p-5 border border-zinc-800">
-            <span class="text-xs font-bold uppercase text-zinc-400 block">🏢 Lojas Parceiras Cadastradas em MT</span>
-            <span class="text-3xl font-black text-white mt-1 block">${totalStores} Lojas Ativas</span>
+            <span class="text-xs font-bold uppercase text-zinc-400 block">🏢 ${isDirector ? "Total de Lojas Credenciadas (MT)" : "Lojas da Sua Carteira"}</span>
+            <span class="text-3xl font-black text-white mt-1 block">${totalStores} Lojas c/ Login Ativo</span>
           </div>
           <div class="glass-panel rounded-2xl p-5 border border-amber-500/40">
-            <span class="text-xs font-bold uppercase text-amber-400 block">📸 Carros de Lojistas Aguardando Fotos</span>
-            <span class="text-3xl font-black text-amber-400 mt-1 block">${totalPendingPhotos} Abertos p/ Cooperados</span>
+            <span class="text-xs font-bold uppercase text-amber-400 block">📅 Visitas VIP Agendadas nas Lojas</span>
+            <span class="text-3xl font-black text-amber-400 mt-1 block">${totalAppointments} Agendamento(s)</span>
           </div>
           <div class="glass-panel rounded-2xl p-5 border border-emerald-500/40">
-            <span class="text-xs font-bold uppercase text-emerald-400 block">💎 Margem Total nas Lojas Parceiras</span>
-            <span class="text-3xl font-black text-emerald-400 mt-1 block">${App.formatBRL(totalGuaranteedMargin)}</span>
+            <span class="text-xs font-bold uppercase text-emerald-400 block">📸 Carros Aguardando Fotos de Cooperados</span>
+            <span class="text-3xl font-black text-emerald-400 mt-1 block">${totalPendingPhotos} Pendente(s)</span>
           </div>
         </div>
 
-        <!-- Grid de Lojas Parceiras -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          ${storesList.map((st) => `
-            <div class="glass-panel rounded-2xl p-5 border border-zinc-800 hover:border-amber-500/60 transition flex flex-col justify-between space-y-4">
-              <div class="space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="text-[11px] font-bold text-amber-400 uppercase">📍 ${st.city} - MT</span>
-                    <h4 class="text-lg font-black text-white">${st.name}</h4>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-extrabold">
-                    ${st.vehicles.length} ${st.vehicles.length === 1 ? "veículo" : "veículos"}
-                  </span>
-                </div>
+        <!-- Grid de Lojas Parceiras com Login e Senha Individuais -->
+        ${
+          visibleStores.length === 0
+            ? `<div class="glass-panel rounded-2xl p-10 text-center border border-dashed border-zinc-700 space-y-3">
+                 <p class="text-sm font-bold text-white">Você ainda não cadastrou nenhuma loja parceira na sua carteira.</p>
+                 <p class="text-xs text-zinc-400">Clique no botão abaixo para cadastrar sua primeira loja e gerar o login exclusivo pro lojista!</p>
+                 <button onclick="MTCarsAdmin.openNewStoreModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow">
+                   🏪 + Cadastrar Minha Primeira Loja Parceira
+                 </button>
+               </div>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${visibleStores.map((st) => `
+                  <div class="glass-panel rounded-2xl p-5 border border-zinc-800 hover:border-amber-500/60 transition flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <span class="text-[11px] font-bold text-amber-400 uppercase">📍 ${st.city} - MT</span>
+                          <h4 class="text-lg font-black text-white">${st.name}</h4>
+                          <span class="text-[10px] text-zinc-400">Captada por: <strong class="text-zinc-200">${st.captadorName || "Equipe MT Car"}</strong></span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-extrabold shrink-0">
+                          ${st.vehicles.length} ${st.vehicles.length === 1 ? "carro" : "carros"}
+                        </span>
+                      </div>
 
-                <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1 text-xs">
-                  <div class="text-zinc-400">👤 Dono / Lojista: <strong class="text-white">${st.owner}</strong></div>
-                  <div class="text-zinc-400">📱 WhatsApp Direto: <strong class="text-emerald-400 font-mono">${st.whatsapp}</strong></div>
-                </div>
+                      <!-- Credenciais de Acesso Exclusivo do Lojista -->
+                      <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/40 space-y-1 text-xs">
+                        <span class="text-[10px] font-black uppercase text-amber-400 block">🔑 Acesso Exclusivo do Lojista</span>
+                        <div class="text-zinc-300">📧 Login: <strong class="text-white font-mono">${st.loginEmail}</strong></div>
+                        <div class="text-zinc-300">🔐 Senha: <strong class="text-emerald-400 font-mono">${st.password}</strong></div>
+                      </div>
 
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                  <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
-                    <span class="text-[10px] text-zinc-400 block">Total Repasse Loja:</span>
-                    <strong class="text-white">${App.formatBRL(st.totalRepasseValue)}</strong>
-                  </div>
-                  <div class="p-2.5 rounded-xl bg-zinc-950 border border-zinc-800">
-                    <span class="text-[10px] text-emerald-400 block">Comissão MT Car:</span>
-                    <strong class="text-emerald-400">${App.formatBRL(st.totalCommission)}</strong>
-                  </div>
-                </div>
+                      <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1 text-xs">
+                        <div class="text-zinc-400">👤 Responsável: <strong class="text-white">${st.owner}</strong></div>
+                        <div class="text-zinc-400">📱 WhatsApp: <strong class="text-emerald-400 font-mono">${st.whatsapp}</strong></div>
+                        ${st.cnpj ? `<div class="text-zinc-400">🧾 CNPJ: <span class="text-zinc-200 font-mono">${st.cnpj}</span></div>` : ""}
+                      </div>
 
-                <!-- Lista rápida dos veículos desta loja -->
-                <div class="space-y-1.5">
-                  <span class="text-[10px] font-bold uppercase text-zinc-400 block">Veículos desta Loja:</span>
-                  ${st.vehicles.map((sv) => `
-                    <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs flex items-center justify-between">
-                      <span class="truncate font-semibold text-white">${sv.ref} • ${sv.title}</span>
+                      <p class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
+                        📝 ${st.bio || "Loja parceira verificada MT Car."}
+                      </p>
+
+                      <!-- Lista rápida dos veículos desta loja -->
                       ${
-                        sv.photoStatus === "pending_photos"
-                          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 text-[10px] font-black shrink-0">📸 Sem Foto</span>`
-                          : `<span class="text-emerald-400 font-bold shrink-0">${App.formatBRL(sv.priceSale)}</span>`
+                        st.vehicles.length > 0
+                          ? `<div class="space-y-1">
+                               <span class="text-[10px] font-bold uppercase text-zinc-400 block">Veículos Anunciados (${st.vehicles.length}):</span>
+                               ${st.vehicles.slice(0, 3).map((sv) => `
+                                 <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs flex items-center justify-between gap-2">
+                                   <span class="truncate font-semibold text-white">${sv.ref} • ${sv.title}</span>
+                                   <span class="text-emerald-400 font-bold shrink-0">${App.formatBRL(sv.priceSale)}</span>
+                                 </div>
+                               `).join("")}
+                             </div>`
+                          : `<div class="text-[11px] text-amber-400 font-semibold">✨ Pronta para o lojista entrar com o login dele e anunciar carros!</div>`
                       }
                     </div>
-                  `).join("")}
-                </div>
-              </div>
 
-              <div class="flex items-center gap-2 pt-2 border-t border-zinc-800">
-                <a
-                  href="https://wa.me/${App.cleanPhoneDigits(st.whatsapp)}?text=${encodeURIComponent(`Fala ${st.owner} (${st.name}), tudo certo? Aqui é da Diretoria da MT Car!`)}"
-                  target="_blank"
-                  class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs text-center transition"
-                >
-                  💬 Chamar Lojista no Whats
-                </a>
-                <button
-                  onclick="document.getElementById('admin-stock-garage-filter').value='${st.name}'; MTCarsAdmin.switchAdminTab('stock');"
-                  class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs transition"
-                >
-                  Ver no Estoque
-                </button>
-              </div>
-            </div>
-          `).join("")}
-        </div>
+                    <div class="space-y-2 pt-2 border-t border-zinc-800">
+                      <button
+                        type="button"
+                        onclick="MTCarsAdmin.sendStoreCredentialsWhatsApp('${st.id}')"
+                        class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs text-center transition shadow"
+                      >
+                        📲 Enviar Login & Senha p/ Lojista no WhatsApp
+                      </button>
+                      <div class="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onclick="MTCarsAdmin.previewStorePortal('${st.id}')"
+                          class="py-2 px-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs transition"
+                        >
+                          🔑 Entrar na Loja
+                        </button>
+                        <button
+                          type="button"
+                          onclick="document.getElementById('admin-stock-garage-filter').value='${st.name}'; MTCarsAdmin.switchAdminTab('stock');"
+                          class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs transition"
+                        >
+                          Ver Estoque
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`
+        }
       </div>
     `;
+  }
+
+  function openNewStoreModal() {
+    App.populateCityDropdowns();
+    const citySel = document.getElementById("new-store-city");
+    if (citySel && App.state.cities?.length) {
+      citySel.innerHTML = App.state.cities.map((c) => `<option value="${c}">${c} - MT</option>`).join("");
+      citySel.value = App.state.currentSeller?.city || "Cuiabá";
+    }
+    const passInput = document.getElementById("new-store-password");
+    if (passInput) {
+      passInput.value = "MT" + Math.floor(1000 + Math.random() * 8999);
+    }
+    const modal = document.getElementById("new-store-modal");
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  }
+
+  function closeNewStoreModal() {
+    const modal = document.getElementById("new-store-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  function submitNewStoreForm(e) {
+    if (e) e.preventDefault();
+    App.loadStateFromStorage();
+
+    const name = (document.getElementById("new-store-name")?.value || "").trim();
+    const owner = (document.getElementById("new-store-owner")?.value || "").trim();
+    const cnpj = (document.getElementById("new-store-cnpj")?.value || "").trim();
+    const whatsapp = (document.getElementById("new-store-phone")?.value || "").trim();
+    const city = document.getElementById("new-store-city")?.value || "Cuiabá";
+    const region = (document.getElementById("new-store-region")?.value || "").trim() || `${city} - MT`;
+    const years = (document.getElementById("new-store-years")?.value || "").trim() || "Parceira Verificada MT Car";
+    const bio = (document.getElementById("new-store-bio")?.value || "").trim() || `Loja parceira credenciada MT Car em ${city} - MT. Negociação, financiamento e alienação diretamente com o lojista.`;
+
+    const slug = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "").slice(0, 16) || ("loja" + Date.now());
+    const loginEmail = (document.getElementById("new-store-email")?.value || "").trim() || `${slug}@loja.mtcar.com`;
+    const password = (document.getElementById("new-store-password")?.value || "").trim() || "123456";
+
+    if (!name || !owner || !whatsapp) {
+      App.showToast("⚠️ Preencha o Nome da Loja, Responsável e WhatsApp!", "amber");
+      return;
+    }
+
+    const currentSeller = App.state.currentSeller || App.state.sellers[0];
+
+    const newStore = {
+      id: "store_" + Date.now(),
+      name,
+      owner,
+      cnpj: cnpj || "Informado no credenciamento",
+      whatsapp,
+      city,
+      region,
+      years,
+      rating: "5.0",
+      bio,
+      loginEmail,
+      password,
+      captadorId: currentSeller.id,
+      captadorName: currentSeller.fullTitle,
+      status: "Ativa",
+      createdAt: "Agora mesmo"
+    };
+
+    if (!Array.isArray(App.state.partnerStores)) App.state.partnerStores = [];
+    App.state.partnerStores.unshift(newStore);
+    App.persistAll();
+
+    closeNewStoreModal();
+    renderStoresTab();
+    App.showToast(`🎉 Loja "${name}" cadastrada! Login: ${loginEmail} | Senha: ${password}`, "emerald");
+
+    // Já oferece envio imediato das credenciais no WhatsApp do lojista
+    sendStoreCredentialsWhatsApp(newStore.id);
+  }
+
+  function sendStoreCredentialsWhatsApp(storeId) {
+    App.loadStateFromStorage();
+    const st = (App.state.partnerStores || []).find((s) => s.id === storeId);
+    if (!st) {
+      App.showToast("⚠️ Salve/cadastre a loja primeiro para enviar o acesso.", "amber");
+      return;
+    }
+    const baseUrl = window.location.href.split("?")[0];
+    const msg = `Fala *${st.owner}* da *${st.name}*, seja muito bem-vindo(a) à *MT CAR*! 🚗✨\n\nSeu cadastro como *Loja Parceira Verificada* já está ativo! Agora você tem seu acesso exclusivo para cadastrar seus veículos, subir fotos e acompanhar os clientes que agendarmos para visitar sua loja.\n\n🌐 *Link do Portal:* ${baseUrl}\n_(Clique no botão amarelo *"🏪 Área do Lojista (Login)"* no topo)_\n\n🔑 *Seu Login:* ${st.loginEmail}\n🔐 *Sua Senha:* ${st.password}\n\nQualquer dúvida ou se precisar que um cooperado vá até a loja tirar as fotos dos carros, é só chamar aqui! 🤝`;
+    window.open(`https://wa.me/${App.cleanPhoneDigits(st.whatsapp)}?text=${encodeURIComponent(msg)}`, "_blank");
+    App.showToast(`📲 WhatsApp aberto com o Login e Senha da loja ${st.name}!`, "emerald");
+  }
+
+  function previewStorePortal(storeId) {
+    App.loadStateFromStorage();
+    const st = (App.state.partnerStores || []).find((s) => s.id === storeId);
+    if (!st) return;
+    App.quickLoginStore(st.id);
   }
 
   return {
@@ -2588,7 +2735,12 @@ window.MTCarsAdmin = (function () {
     uploadCooperadoDoc,
     openNewCooperadoModal,
     closeNewCooperadoModal,
-    submitNewCooperadoForm
+    submitNewCooperadoForm,
+    openNewStoreModal,
+    closeNewStoreModal,
+    submitNewStoreForm,
+    sendStoreCredentialsWhatsApp,
+    previewStorePortal
   };
 })();
 

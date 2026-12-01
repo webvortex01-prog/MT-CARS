@@ -112,10 +112,10 @@
             <span id="theme-toggle-label">🌙 Modo Noturno</span>
           </button>
 
-          <button onclick="MTCarsApp.openSellMyCarModal()"
+          <button onclick="MTCarsApp.openLojistaPortal()"
             class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow">
             <i data-lucide="store" class="w-4 h-4"></i>
-            <span>🏪 Sou Lojista (Cadastrar Veículo)</span>
+            <span>🏪 Área do Lojista (Login)</span>
           </button>
 
           <button onclick="MTCarsApp.openTrackOrderModal()"
@@ -465,9 +465,9 @@
 
         <button onclick="MTCarsAdmin.switchAdminTab('stores')" data-tab="stores"
           class="admin-tab-btn px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-2 bg-zinc-900/90 text-amber-400 hover:text-white border border-amber-500/50 transition shrink-0">
-          <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
-          <span>👑 6. LOJAS PARCEIRAS (EXCLUSIVO DONO)</span>
-          <span id="tab-badge-stores" class="px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-black text-[11px]">10</span>
+          <i data-lucide="store" class="w-4 h-4 text-amber-400"></i>
+          <span>🏪 6. LOJAS PARCEIRAS & LOGINS</span>
+          <span id="tab-badge-stores" class="px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-black text-[11px]">5</span>
         </button>
       </div>
     </header>
@@ -609,11 +609,17 @@
             </select>
           </div>
 
-          <button onclick="MTCarsAdmin.openNewVehicleModal()"
-            class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-blue-700/25 shrink-0">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Cadastrar Novo Veículo (Garagem Parceira)</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="MTCarsAdmin.openNewStoreModal()"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs flex items-center gap-1.5 shadow transition">
+              <span>🏪 + Cadastrar Lojista (Gerar Login)</span>
+            </button>
+            <button onclick="MTCarsAdmin.openNewVehicleModal()"
+              class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-blue-700/25">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Cadastrar Novo Veículo</span>
+            </button>
+          </div>
         </div>
 
         <!-- Lista de Veículos com Bloco Secreto das Garagens -->
@@ -1640,6 +1646,146 @@
           💾 Cadastrar Cooperado e Criar Pasta de Documentos
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- 17. MODAL CADASTRAR NOVA LOJA PARCEIRA (COOPERADO / DIRETORIA GERA LOGIN PRÓPRIO) -->
+  <div id="new-store-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 border-2 border-amber-500/60 shadow-2xl relative space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-400">Credenciamento Oficial MT Car</span>
+          <h3 class="text-lg font-black text-white">🏪 Cadastrar Nova Loja Parceira & Gerar Login</h3>
+        </div>
+        <button onclick="MTCarsAdmin.closeNewStoreModal()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="MTCarsAdmin.submitNewStoreForm(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Nome da Loja / Garagem</label>
+            <input id="new-store-name" type="text" required placeholder="Ex: Pantanal Veículos Cuiabá"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Nome do Lojista / Gerente</label>
+            <input id="new-store-owner" type="text" required placeholder="Ex: Marcelo Augusto"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">WhatsApp do Lojista</label>
+            <input id="new-store-phone" type="tel" required oninput="this.value=MTCarsApp.maskPhone(this.value)"
+              placeholder="(65) 99999-9999"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Cidade em MT</label>
+            <select id="new-store-city"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="Cuiabá">Cuiabá - MT</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">CNPJ (Opcional)</label>
+            <input id="new-store-cnpj" type="text" placeholder="00.000.000/0001-00"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Endereço / Avenida da Loja</label>
+            <input id="new-store-region" type="text" placeholder="Ex: Av. Fernando Corrêa • Cuiabá-MT"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-400 block mb-1">Tempo de Mercado</label>
+            <input id="new-store-years" type="text" placeholder="Ex: 10 anos de mercado"
+              class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-amber-400 block mb-1">📝 Texto de Apresentação da Loja (Aparece em todos os carros dela)</label>
+          <textarea id="new-store-bio" rows="2" required
+            placeholder="Ex: Loja tradicional com estoque revisado, laudo cautelar aprovado, financiamento e alienação facilitados direto na loja..."
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-2.5 text-xs text-white"></textarea>
+        </div>
+
+        <!-- Bloco Geração de Login & Senha Próprios do Lojista -->
+        <div class="p-3.5 rounded-2xl bg-blue-950/40 border border-blue-500/40 space-y-2.5">
+          <span class="text-[11px] font-black uppercase text-amber-400 block">🔑 Credenciais de Acesso Exclusivo do Lojista</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-zinc-300 block mb-1">E-mail / Login da Loja (Deixe vazio p/ gerar)</label>
+              <input id="new-store-email" type="text" placeholder="nomedaloja@loja.mtcar.com"
+                class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-zinc-300 block mb-1">Senha de Acesso da Loja</label>
+              <input id="new-store-password" type="text" required value="MT2026"
+                class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-mono font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow-xl transition">
+          ✅ Cadastrar Loja, Gerar Login & Enviar Acesso no WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 18. MODAL DE LOGIN EXCLUSIVO DO LOJISTA PARCEIRO -->
+  <div id="lojista-login-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-md items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-7 border-2 border-amber-500/60 shadow-2xl relative space-y-5 my-auto">
+      <button onclick="MTCarsApp.closeLojistaLoginModal()" class="absolute top-4 right-4 text-zinc-400 hover:text-white">✕</button>
+
+      <div>
+        <span class="text-xs font-black uppercase text-amber-400">Portal Exclusivo das Lojas Credenciadas MT Car</span>
+        <h3 class="text-2xl font-black text-white">🏪 Área do Lojista Parceiro</h3>
+        <p class="text-xs text-zinc-400 mt-1">
+          Entre com o <strong>Login e Senha</strong> fornecidos pelo seu Cooperado MT Car para gerenciar seus veículos e acompanhar as visitas VIP agendadas para sua loja.
+        </p>
+      </div>
+
+      <form onsubmit="MTCarsApp.submitLojistaLogin(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">E-mail / Login da Loja</label>
+          <input id="lojista-login-email" type="text" required placeholder="sualoja@loja.mtcar.com"
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-zinc-400 block mb-1">Senha Exclusiva</label>
+          <input id="lojista-login-pass" type="password" required placeholder="Digite sua senha..."
+            class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono" />
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm shadow-lg transition">
+          🔑 Entrar no Painel da Minha Loja →
+        </button>
+      </form>
+
+      <!-- Atalho Rápido de Teste para Demonstração -->
+      <div class="pt-4 border-t border-zinc-800 space-y-2.5">
+        <span class="text-[11px] font-bold uppercase text-zinc-400 block">
+          ⚡ Lojas Parceiras Cadastradas (Clique p/ testar o login em 1 clique):
+        </span>
+        <div id="lojista-quick-login-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19. MODAL PAINEL EXCLUSIVO DO LOJISTA LOGADO -->
+  <div id="lojista-dashboard-modal"
+    class="hidden fixed inset-0 z-[55] bg-black/85 backdrop-blur-md items-start justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full p-5 sm:p-7 border-2 border-blue-500/50 shadow-2xl my-auto relative">
+      <div id="lojista-dashboard-content"></div>
     </div>
   </div>
 

@@ -17,11 +17,13 @@ window.MTCarsApp = (function () {
     leads: [],
     sellers: [],
     appointments: [],
+    partnerStores: [],
     botLogs: [],
     botConfig: {},
     stats: {},
     liveFeed: [], // Feed de telemetria em tempo real entre abas
     currentSeller: null,
+    currentStore: null,
     currentClient: null,
     sessionVisitorId: LIVE_CLIENT_VISITOR_ID,
     activeVehicleModalId: null,
@@ -93,6 +95,7 @@ window.MTCarsApp = (function () {
     state.leads = window.MTCarsData.loadOrSeed(STORAGE_KEYS.LEADS, window.MTCarsData.INITIAL_LEADS);
     state.sellers = window.MTCarsData.loadOrSeed(STORAGE_KEYS.SELLERS, window.MTCarsData.INITIAL_SELLERS);
     state.appointments = window.MTCarsData.loadOrSeed(STORAGE_KEYS.APPOINTMENTS, window.MTCarsData.INITIAL_APPOINTMENTS);
+    state.partnerStores = window.MTCarsData.loadOrSeed(STORAGE_KEYS.PARTNER_STORES, window.MTCarsData.INITIAL_PARTNER_STORES);
     state.botLogs = window.MTCarsData.loadOrSeed(STORAGE_KEYS.BOT_LOGS, window.MTCarsData.INITIAL_BOT_LOGS);
     state.botConfig = window.MTCarsData.loadOrSeed(STORAGE_KEYS.BOT_CONFIG, window.MTCarsData.INITIAL_BOT_CONFIG);
     state.stats = window.MTCarsData.loadOrSeed(STORAGE_KEYS.STATS, window.MTCarsData.INITIAL_STATS);
@@ -121,6 +124,17 @@ window.MTCarsApp = (function () {
       state.currentSeller = state.sellers[0];
       localStorage.setItem(STORAGE_KEYS.CURRENT_SELLER, JSON.stringify(state.currentSeller));
     }
+
+    const savedStore = localStorage.getItem(STORAGE_KEYS.CURRENT_STORE);
+    if (savedStore) {
+      try {
+        state.currentStore = JSON.parse(savedStore);
+      } catch (_) {
+        state.currentStore = null;
+      }
+    } else {
+      state.currentStore = null;
+    }
   }
 
   function persistAll() {
@@ -129,6 +143,7 @@ window.MTCarsApp = (function () {
     window.MTCarsData.save(STORAGE_KEYS.LEADS, state.leads);
     window.MTCarsData.save(STORAGE_KEYS.SELLERS, state.sellers);
     window.MTCarsData.save(STORAGE_KEYS.APPOINTMENTS, state.appointments);
+    window.MTCarsData.save(STORAGE_KEYS.PARTNER_STORES, state.partnerStores);
     window.MTCarsData.save(STORAGE_KEYS.BOT_LOGS, state.botLogs);
     window.MTCarsData.save(STORAGE_KEYS.BOT_CONFIG, state.botConfig);
     window.MTCarsData.save(STORAGE_KEYS.STATS, state.stats);
@@ -1756,6 +1771,20 @@ window.MTCarsApp = (function () {
   function openSellMyCarModal() {
     const modal = document.getElementById("sell-my-car-modal");
     if (modal) {
+      populateCityDropdowns();
+      if (state.currentStore) {
+        const st = state.currentStore;
+        const elStore = document.getElementById("sell-car-store");
+        const elOwner = document.getElementById("sell-car-owner");
+        const elPhone = document.getElementById("sell-car-phone");
+        const elCity = document.getElementById("sell-car-city");
+        const elBio = document.getElementById("sell-car-store-bio");
+        if (elStore) elStore.value = st.name || "";
+        if (elOwner) elOwner.value = st.owner || "";
+        if (elPhone) elPhone.value = st.whatsapp || "";
+        if (elCity && st.city) elCity.value = st.city;
+        if (elBio) elBio.value = st.bio || "";
+      }
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
@@ -1767,6 +1796,302 @@ window.MTCarsApp = (function () {
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
+  }
+
+  // =========================================================================
+  // PORTAL EXCLUSIVO DO LOJISTA PARCEIRO (LOGIN PRÓPRIO + PAINEL DA LOJA)
+  // =========================================================================
+  function openLojistaPortal() {
+    loadStateFromStorage();
+    if (state.currentStore) {
+      const freshStore = (state.partnerStores || []).find((s) => s.id === state.currentStore.id);
+      if (freshStore) {
+        state.currentStore = freshStore;
+        renderLojistaDashboard();
+        return;
+      }
+    }
+    openLojistaLoginModal();
+  }
+
+  function openLojistaLoginModal() {
+    loadStateFromStorage();
+    const modal = document.getElementById("lojista-login-modal");
+    const quickGrid = document.getElementById("lojista-quick-login-grid");
+    if (quickGrid) {
+      const stores = state.partnerStores || [];
+      quickGrid.innerHTML = stores.map((st) => `
+        <button
+          type="button"
+          onclick="MTCarsApp.quickLoginStore('${st.id}')"
+          class="p-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500 text-left transition space-y-0.5"
+        >
+          <div class="text-xs font-extrabold text-white truncate">🏪 ${st.name}</div>
+          <div class="text-[10px] text-amber-400 font-bold">📍 ${st.city} - MT</div>
+          <div class="text-[10px] text-zinc-400 font-mono truncate">${st.loginEmail}</div>
+        </button>
+      `).join("");
+    }
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  }
+
+  function closeLojistaLoginModal() {
+    const modal = document.getElementById("lojista-login-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  function submitLojistaLogin(e) {
+    if (e) e.preventDefault();
+    loadStateFromStorage();
+    const email = (document.getElementById("lojista-login-email")?.value || "").trim().toLowerCase();
+    const pass = (document.getElementById("lojista-login-pass")?.value || "").trim();
+
+    const found = (state.partnerStores || []).find(
+      (s) => s.loginEmail.toLowerCase() === email && String(s.password) === pass
+    );
+
+    if (!found) {
+      showToast("❌ Login ou senha da loja incorretos! Solicite seu acesso ao Cooperado MT Car.", "amber");
+      return;
+    }
+
+    state.currentStore = found;
+    localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(found));
+    closeLojistaLoginModal();
+    renderLojistaDashboard();
+    showToast(`🏪 Bem-vindo ao Painel Exclusivo da ${found.name}!`, "emerald");
+  }
+
+  function quickLoginStore(storeId) {
+    loadStateFromStorage();
+    const found = (state.partnerStores || []).find((s) => s.id === storeId);
+    if (!found) return;
+    state.currentStore = found;
+    localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(found));
+    closeLojistaLoginModal();
+    renderLojistaDashboard();
+    showToast(`🏪 Logado no Painel Exclusivo de: ${found.name}`, "emerald");
+  }
+
+  function logoutLojista() {
+    state.currentStore = null;
+    localStorage.removeItem(STORAGE_KEYS.CURRENT_STORE);
+    closeLojistaDashboard();
+    showToast("🔓 Você saiu do Painel da Loja.", "amber");
+  }
+
+  function closeLojistaDashboard() {
+    const modal = document.getElementById("lojista-dashboard-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  function renderLojistaDashboard() {
+    loadStateFromStorage();
+    const st = state.currentStore;
+    if (!st) return;
+
+    const modal = document.getElementById("lojista-dashboard-modal");
+    const content = document.getElementById("lojista-dashboard-content");
+    if (!modal || !content) return;
+
+    const myVehicles = (state.vehicles || []).filter(
+      (v) => (v.garageName || "").toLowerCase() === st.name.toLowerCase()
+    );
+    const myAppointments = (state.appointments || []).filter(
+      (a) => (a.garageName || "").toLowerCase() === st.name.toLowerCase()
+    );
+
+    content.innerHTML = `
+      <div class="space-y-5">
+        <!-- Cabeçalho da Loja Logada -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-lg">
+              🏪
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase">
+                  ✔ Acesso Exclusivo do Lojista
+                </span>
+                <span class="text-xs font-mono text-zinc-400">${st.loginEmail}</span>
+              </div>
+              <h3 class="text-xl font-black text-white">${st.name}</h3>
+              <p class="text-xs text-zinc-400">📍 ${st.region || st.city + " - MT"} • Responsável: ${st.owner} • ${st.whatsapp}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="MTCarsApp.openSellMyCarModal()"
+              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition"
+            >
+              ➕ Anunciar Novo Veículo
+            </button>
+            <button
+              type="button"
+              onclick="MTCarsApp.logoutLojista()"
+              class="px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 transition"
+            >
+              🚪 Sair da Conta
+            </button>
+            <button
+              type="button"
+              onclick="MTCarsApp.closeLojistaDashboard()"
+              class="px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 transition"
+            >
+              ✕ Fechar
+            </button>
+          </div>
+        </div>
+
+        <!-- KPIs Exclusivos da Loja -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800">
+            <span class="text-[11px] font-bold uppercase text-zinc-400 block">🚗 Meus Veículos na MT Car</span>
+            <strong class="text-2xl font-black text-white">${myVehicles.length} veículo(s)</strong>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/40">
+            <span class="text-[11px] font-bold uppercase text-amber-400 block">📅 Visitas VIP Agendadas p/ Loja</span>
+            <strong class="text-2xl font-black text-amber-400">${myAppointments.length} cliente(s)</strong>
+          </div>
+          <div class="p-4 rounded-2xl bg-zinc-950 border border-emerald-500/40">
+            <span class="text-[11px] font-bold uppercase text-emerald-400 block">👤 Cooperado Responsável</span>
+            <strong class="text-base font-black text-emerald-400 block mt-1">${st.captadorName || "Equipe MT Car"}</strong>
+          </div>
+        </div>
+
+        <!-- Bloco 1: Visitas Agendadas pela MT Car na Minha Loja -->
+        <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-black text-amber-400">📅 Clientes Agendados pela MT Car para Visitar Sua Loja</h4>
+            <span class="text-[11px] text-zinc-400">Negociação e fechamento direto com sua equipe</span>
+          </div>
+          ${
+            myAppointments.length === 0
+              ? `<p class="text-xs text-zinc-400">Nenhum agendamento registrado ainda para sua loja. Assim que nossos cooperados agendarem um comprador, ele aparecerá aqui com Protocolo VIP!</p>`
+              : `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  ${myAppointments.map((ag) => `
+                    <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-xs space-y-1">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono font-black text-amber-400">${ag.protocol}</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">${ag.status}</span>
+                      </div>
+                      <div class="font-extrabold text-white">👤 ${ag.clientName} (${ag.clientPhone})</div>
+                      <div class="text-blue-400 font-bold">🚘 ${ag.vehicleTitle}</div>
+                      <div class="text-zinc-300">🗓️ ${ag.date} • ${ag.period} • <strong>${ag.paymentIntent}</strong></div>
+                    </div>
+                  `).join("")}
+                </div>`
+          }
+        </div>
+
+        <!-- Bloco 2: Meus Veículos Anunciados -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-black text-white">🚗 Estoque Anunciado de ${st.name}</h4>
+            <span class="text-[11px] text-zinc-400">Apenas os carros da sua loja aparecem aqui</span>
+          </div>
+          ${
+            myVehicles.length === 0
+              ? `<div class="p-6 rounded-2xl bg-zinc-950 border border-dashed border-zinc-700 text-center space-y-2">
+                   <p class="text-xs text-zinc-400">Sua loja ainda não tem carros cadastrados.</p>
+                   <button type="button" onclick="MTCarsApp.openSellMyCarModal()" class="px-4 py-2 rounded-xl bg-amber-500 text-zinc-950 font-black text-xs">➕ Cadastrar Primeiro Veículo</button>
+                 </div>`
+              : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  ${myVehicles.map((v) => `
+                    <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center gap-3">
+                      <img src="${v.image}" class="w-24 h-20 rounded-xl object-cover border border-zinc-700 shrink-0" alt="${v.title}" />
+                      <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-[10px] font-mono text-zinc-400">${v.ref}</span>
+                          <span class="px-2 py-0.5 rounded text-[10px] font-black ${
+                            v.photoStatus === "pending_photos"
+                              ? "bg-amber-500 text-zinc-950"
+                              : v.status === "Vendido"
+                              ? "bg-emerald-500 text-zinc-950"
+                              : "bg-blue-700 text-white keep-white-text"
+                          }">
+                            ${v.photoStatus === "pending_photos" ? "📸 Aguardando Fotos Cooperado" : v.status}
+                          </span>
+                        </div>
+                        <div class="text-xs font-extrabold text-white truncate">${v.title} (${v.year})</div>
+                        <div class="text-xs font-black text-emerald-400">${formatBRL(v.priceSale)}</div>
+                        <div class="flex items-center gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            onclick="MTCarsApp.lojistaToggleVehicleStatus('${v.id}')"
+                            class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200 transition"
+                          >
+                            ${v.status === "Vendido" ? "🔄 Reativar na Vitrine" : "✅ Marcar Vendido"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>`
+          }
+        </div>
+
+        <!-- Bloco 3: Apresentação / Bio da Minha Loja (aparece nos meus anúncios) -->
+        <form onsubmit="MTCarsApp.lojistaSaveStoreBio(event)" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
+          <label class="text-xs font-extrabold text-amber-400 block">
+            📝 Texto de Apresentação da Sua Loja (Aparece na ficha de todos os seus carros)
+          </label>
+          <textarea id="lojista-edit-bio" rows="2" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-2.5 text-xs text-white">${st.bio || ""}</textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-extrabold text-xs transition">
+              💾 Atualizar Texto da Minha Loja
+            </button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function lojistaToggleVehicleStatus(vehicleId) {
+    loadStateFromStorage();
+    const v = state.vehicles.find((item) => item.id === vehicleId);
+    if (!v) return;
+    v.status = v.status === "Vendido" ? "Disponível" : "Vendido";
+    persistAll();
+    renderPublicVitrine();
+    renderLojistaDashboard();
+    showToast(`✅ Status do ${v.title} atualizado para: ${v.status}`, "emerald");
+  }
+
+  function lojistaSaveStoreBio(e) {
+    if (e) e.preventDefault();
+    loadStateFromStorage();
+    if (!state.currentStore) return;
+    const newBio = (document.getElementById("lojista-edit-bio")?.value || "").trim();
+    const storeRecord = state.partnerStores.find((s) => s.id === state.currentStore.id);
+    if (storeRecord) {
+      storeRecord.bio = newBio;
+      state.currentStore = storeRecord;
+      localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(storeRecord));
+    }
+    state.vehicles.forEach((v) => {
+      if ((v.garageName || "").toLowerCase() === state.currentStore.name.toLowerCase()) {
+        v.garageBio = newBio;
+      }
+    });
+    persistAll();
+    renderPublicVitrine();
+    showToast("✅ Apresentação da sua loja atualizada em todos os seus veículos!", "emerald");
   }
 
   function submitSellMyCarForm(e) {
@@ -1843,6 +2168,9 @@ window.MTCarsApp = (function () {
     persistAll();
     closeSellMyCarModal();
     renderPublicVitrine();
+    if (state.currentStore) {
+      renderLojistaDashboard();
+    }
     window.MTCarsRealtime.emit("VEHICLE_ADDED", { vehicle: newVeh });
     if (waitCooperadoPhotos) {
       showToast(`📸 Veículo ${model} (${newRef}) cadastrado sem fotos! Já está ABERTO para todos os Cooperados irem até a loja fotografar!`, "amber");
@@ -2630,6 +2958,16 @@ window.MTCarsApp = (function () {
     openScheduleVisitModal,
     closeScheduleVisitModal,
     submitScheduleVisitForm,
+    openLojistaPortal,
+    openLojistaLoginModal,
+    closeLojistaLoginModal,
+    submitLojistaLogin,
+    quickLoginStore,
+    logoutLojista,
+    renderLojistaDashboard,
+    closeLojistaDashboard,
+    lojistaToggleVehicleStatus,
+    lojistaSaveStoreBio,
     compressImageFileToDataUrl
   };
 })();

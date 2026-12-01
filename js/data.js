@@ -15,6 +15,7 @@ window.MTCarsData = (function () {
     FIREBASE_CONFIG: 'mtcars_firebase_config_v2',
     CURRENT_USER_LEAD: 'mtcars_current_client_v2',
     CURRENT_SELLER: 'mtcars_current_seller_v2',
+    CURRENT_STORE: 'mtcars_current_store_v1',
     STATS: 'mtcars_stats_v2',
     CITIES_CACHE: 'mtcars_ibge_cities_v2',
     PARTNER_STORES: 'mtcars_partner_stores_v2'
@@ -1025,6 +1026,19 @@ window.MTCarsData = (function () {
   function getStoreProfile(vehicle) {
     const fallbackName = vehicle?.garageName || "Loja Parceira Verificada MT";
     const city = vehicle?.city || "Mato Grosso";
+    try {
+      const savedStores = JSON.parse(localStorage.getItem(STORAGE_KEYS.PARTNER_STORES) || "[]");
+      const found = savedStores.find((s) => s.name.toLowerCase() === fallbackName.toLowerCase());
+      if (found) {
+        return {
+          name: found.name,
+          bio: found.bio || vehicle?.garageBio || `Loja parceira verificada MT Car em ${found.city || city} - MT.`,
+          years: found.years || "Parceira Verificada MT Car",
+          rating: found.rating || "4.9",
+          region: found.region || `${found.city || city} - MT`
+        };
+      }
+    } catch (_) {}
     const base = STORE_PROFILES[fallbackName] || {};
     return {
       name: fallbackName,
@@ -1034,6 +1048,100 @@ window.MTCarsData = (function () {
       region: vehicle?.garageRegion || base.region || `${city} - MT`
     };
   }
+
+  // Contas Oficiais das Lojas Parceiras (Cada Loja com Login e Senha Próprios!)
+  const INITIAL_PARTNER_STORES = [
+    {
+      id: "store_1",
+      name: "Centro Oeste Veículos MT",
+      owner: "Diretoria Centro Oeste",
+      cnpj: "18.452.901/0001-32",
+      whatsapp: "(65) 99999-9000",
+      city: "Cuiabá",
+      region: "Av. Fernando Corrêa • Cuiabá - MT",
+      years: "12 anos de mercado",
+      rating: "4.9",
+      bio: STORE_PROFILES["Centro Oeste Veículos MT"].bio,
+      loginEmail: "centrooeste@loja.mtcar.com",
+      password: "123456",
+      captadorId: "seller_1",
+      captadorName: "Vendedor 01 - Carlos",
+      status: "Ativa",
+      createdAt: "Cadastrada"
+    },
+    {
+      id: "store_2",
+      name: "Cuiabá Motors Select",
+      owner: "Marcos Vinícius",
+      cnpj: "24.810.334/0001-19",
+      whatsapp: "(65) 99612-4400",
+      city: "Cuiabá",
+      region: "Av. do CPA • Cuiabá - MT",
+      years: "10 anos de mercado",
+      rating: "4.9",
+      bio: STORE_PROFILES["Cuiabá Motors Select"].bio,
+      loginEmail: "cuiabamotors@loja.mtcar.com",
+      password: "123456",
+      captadorId: "seller_1",
+      captadorName: "Vendedor 01 - Carlos",
+      status: "Ativa",
+      createdAt: "Cadastrada"
+    },
+    {
+      id: "store_3",
+      name: "Norte Premium Veículos",
+      owner: "Rodrigo Cavalcante",
+      cnpj: "31.220.415/0001-88",
+      whatsapp: "(66) 99985-1122",
+      city: "Sinop",
+      region: "Av. Júlio Campos • Sinop - MT",
+      years: "9 anos de mercado",
+      rating: "4.8",
+      bio: STORE_PROFILES["Norte Premium Veículos"].bio,
+      loginEmail: "nortepremium@loja.mtcar.com",
+      password: "123456",
+      captadorId: "seller_2",
+      captadorName: "Vendedor 02 - Mariana",
+      status: "Ativa",
+      createdAt: "Cadastrada"
+    },
+    {
+      id: "store_4",
+      name: "Sul MT Veículos",
+      owner: "Valdir Fagundes",
+      cnpj: "15.908.774/0001-05",
+      whatsapp: "(66) 99644-3399",
+      city: "Rondonópolis",
+      region: "Av. Fernando Corrêa • Rondonópolis - MT",
+      years: "14 anos de mercado",
+      rating: "4.9",
+      bio: STORE_PROFILES["Sul MT Veículos"].bio,
+      loginEmail: "sulmt@loja.mtcar.com",
+      password: "123456",
+      captadorId: "seller_3",
+      captadorName: "Vendedor 03 - Roberto",
+      status: "Ativa",
+      createdAt: "Cadastrada"
+    },
+    {
+      id: "store_5",
+      name: "AgroCar Sorriso",
+      owner: "Gilberto Weber",
+      cnpj: "27.601.552/0001-44",
+      whatsapp: "(66) 99904-5566",
+      city: "Sorriso",
+      region: "Av. Tancredo Neves • Sorriso - MT",
+      years: "11 anos de mercado",
+      rating: "4.9",
+      bio: STORE_PROFILES["AgroCar Sorriso"].bio,
+      loginEmail: "agrocar@loja.mtcar.com",
+      password: "123456",
+      captadorId: "seller_4",
+      captadorName: "Vendedor 04 - Juliana",
+      status: "Ativa",
+      createdAt: "Cadastrada"
+    }
+  ];
 
   // Agendamentos Iniciais de Visitas nas Lojas Parceiras (Função Central dos Cooperados!)
   const INITIAL_APPOINTMENTS = [
@@ -1192,6 +1300,7 @@ window.MTCarsData = (function () {
       leads: loadOrSeed(STORAGE_KEYS.LEADS, INITIAL_LEADS),
       sellers: loadOrSeed(STORAGE_KEYS.SELLERS, INITIAL_SELLERS),
       appointments: loadOrSeed(STORAGE_KEYS.APPOINTMENTS, INITIAL_APPOINTMENTS),
+      partnerStores: loadOrSeed(STORAGE_KEYS.PARTNER_STORES, INITIAL_PARTNER_STORES),
       botLogs: loadOrSeed(STORAGE_KEYS.BOT_LOGS, INITIAL_BOT_LOGS),
       botConfig: loadOrSeed(STORAGE_KEYS.BOT_CONFIG, INITIAL_BOT_CONFIG),
       stats: loadOrSeed(STORAGE_KEYS.STATS, INITIAL_STATS)
@@ -1368,6 +1477,7 @@ window.MTCarsData = (function () {
     INITIAL_VISITORS,
     INITIAL_LEADS,
     INITIAL_APPOINTMENTS,
+    INITIAL_PARTNER_STORES,
     STORE_PROFILES,
     getStoreProfile,
     INITIAL_BOT_LOGS,
