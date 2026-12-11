@@ -37,13 +37,28 @@ html {
 }
 
 /* ==========================================================================
-   DESIGN SYSTEM ALTO PADRÃO — BANDEIRA DE MATO GROSSO
+   DESIGN SYSTEM CINEMATOGRÁFICO — MT CAR ALTO PADRÃO (BANDEIRA DE MATO GROSSO)
    ========================================================================== */
+
+/* Barra de Progresso de Scroll no topo da tela */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #0038a8 0%, #059669 50%, #f59e0b 100%);
+  z-index: 80;
+  transition: width 0.08s linear;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+}
+
+/* Hero Cinematográfico de Alto Padrão */
 .hero-mt-premium {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #041536 0%, #07225c 45%, #0038a8 78%, #046c4e 100%) !important;
-  border-bottom: 4px solid #f59e0b !important;
+  background: radial-gradient(120% 100% at 15% 0%, #0b2d7a 0%, #041536 48%, #020c22 100%) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35) !important;
 }
 
 .hero-mt-premium::before {
@@ -51,55 +66,270 @@ html {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 14% 22%, rgba(59, 130, 246, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.18) 0%, transparent 40%),
-    radial-gradient(circle at 78% 85%, rgba(16, 185, 129, 0.24) 0%, transparent 45%);
+    radial-gradient(circle at 12% 20%, rgba(29, 78, 216, 0.38) 0%, transparent 48%),
+    radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 75% 88%, rgba(5, 150, 105, 0.28) 0%, transparent 48%);
   pointer-events: none;
+  animation: heroAuroraFloat 14s ease-in-out infinite alternate;
 }
 
-.hero-mt-premium::after {
-  content: '';
+/* Grade arquitetônica sutil no fundo do Hero */
+.hero-grid-pattern {
   position: absolute;
-  top: -120px;
-  right: -80px;
-  width: 520px;
-  height: 520px;
-  border: 2px solid rgba(255, 255, 255, 0.08);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
-  transform: rotate(45deg);
-  border-radius: 36px;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 40%, transparent 100%);
   pointer-events: none;
 }
 
+@keyframes heroAuroraFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(-16px, 12px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* Palco 3D do Veículo Destaque no Hero */
+.hero-showcase-card {
+  position: relative;
+  border-radius: 1.75rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 32px 70px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.hero-showcase-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 40px 80px -15px rgba(0, 56, 168, 0.55), 0 0 0 1px rgba(245, 158, 11, 0.45);
+}
+
+/* Marquee Infinito de Cidades Polo MT & Autoridade */
+.mt-marquee-wrap {
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.mt-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 2.25rem;
+  animation: mtMarqueeScroll 32s linear infinite;
+}
+
+.mt-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes mtMarqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Dock de Busca Flutuante Premium */
 .search-dock-elevated {
-  box-shadow: 0 24px 60px -15px rgba(4, 21, 54, 0.28) !important;
-  border-radius: 1.5rem !important;
+  box-shadow: 0 28px 65px -16px rgba(4, 21, 54, 0.22), 0 0 0 1px rgba(0, 56, 168, 0.08) !important;
+  border-radius: 1.75rem !important;
 }
 
+/* Seções Escuras Intencionais */
 .section-dark-band {
-  background: linear-gradient(135deg, #041536 0%, #07225c 60%, #064e3b 100%) !important;
+  background: radial-gradient(120% 100% at 85% 0%, #065f46 0%, #07225c 52%, #030e24 100%) !important;
 }
 
+/* ==========================================================================
+   SCROLLYTELLING CINEMATOGRÁFICO (PALCO STICKY + CAPÍTULOS QUE ACENDEM)
+   ========================================================================== */
+.scrolly-step {
+  opacity: 0.42;
+  transform: translateY(10px) scale(0.985);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  cursor: pointer;
+}
+
+.scrolly-step.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  border-color: #0038a8 !important;
+  box-shadow: 0 22px 48px -16px rgba(0, 56, 168, 0.22) !important;
+}
+
+.scrolly-stage-shell {
+  background: radial-gradient(120% 110% at 15% 10%, #0a2a72 0%, #041536 58%, #020c22 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 35px 80px -20px rgba(4, 21, 54, 0.55) !important;
+}
+
+.scrolly-scene {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.scrolly-scene.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  position: relative;
+}
+
+/* Animações de Scroll Reveal (Entram suavemente ao descer a página) */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Mini-Carrossel Embutido nos Cards de Veículos */
+.card-carousel-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgba(4, 21, 54, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.card-carousel-arrow:hover {
+  background: #f59e0b !important;
+  border-color: #fbbf24 !important;
+  color: #041536 !important;
+  transform: scale(1.08);
+}
+
+.card-carousel-dot {
+  height: 5px;
+  width: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.card-carousel-dot.is-active {
+  width: 20px;
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+}
+
+.card-slide-img {
+  transition: opacity 0.24s ease, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Cards das Lojas Parceiras Credenciadas */
 .store-trust-card {
+  position: relative;
+  overflow: hidden;
   border-top: 4px solid #0038a8 !important;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 }
 
 .store-trust-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px -12px rgba(0, 56, 168, 0.18) !important;
+  transform: translateY(-6px);
+  box-shadow: 0 24px 48px -14px rgba(0, 56, 168, 0.2) !important;
   border-top-color: #059669 !important;
 }
 
-.step-card-premium {
+/* Shimmer suave em botões principais */
+.btn-premium-gold {
   position: relative;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
+  color: #041536 !important;
 }
 
-.step-card-premium:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 36px -12px rgba(4, 21, 54, 0.12) !important;
+.btn-premium-gold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+}
+
+.btn-premium-gold:hover::after {
+  left: 140%;
+}
+
+/* Textos sempre brancos dentro do Palco Scrollytelling e Showcase no Modo Claro */
+html.theme-light .scrolly-stage-shell,
+html.theme-light .scrolly-stage-shell h3,
+html.theme-light .scrolly-stage-shell h4,
+html.theme-light .scrolly-stage-shell strong,
+html.theme-light .scrolly-stage-shell .text-white,
+html.theme-light .hero-showcase-card,
+html.theme-light .hero-showcase-card h3,
+html.theme-light .hero-showcase-card strong,
+html.theme-light .hero-showcase-card .text-white {
+  color: #ffffff !important;
+}
+
+html.theme-light .scrolly-stage-shell .text-blue-100,
+html.theme-light .scrolly-stage-shell .text-zinc-300,
+html.theme-light .hero-showcase-card .text-blue-100,
+html.theme-light .hero-showcase-card .text-zinc-300 {
+  color: #dbeafe !important;
+}
+
+html.theme-light .scrolly-stage-shell .text-amber-300,
+html.theme-light .scrolly-stage-shell .text-amber-400,
+html.theme-light .hero-showcase-card .text-amber-300,
+html.theme-light .hero-showcase-card .text-amber-400 {
+  color: #fbbf24 !important;
+}
+
+html.theme-light .scrolly-stage-shell .text-emerald-400,
+html.theme-light .scrolly-stage-shell .text-emerald-300,
+html.theme-light .hero-showcase-card .text-emerald-400,
+html.theme-light .hero-showcase-card .text-emerald-300 {
+  color: #34d399 !important;
+}
+
+html.theme-light .scrolly-stage-shell .bg-amber-500,
+html.theme-light .scrolly-stage-shell .bg-emerald-500,
+html.theme-light .hero-showcase-card .bg-amber-500,
+html.theme-light .hero-showcase-card .bg-emerald-500 {
+  color: #041536 !important;
+}
+
+html.theme-light .scrolly-stage-shell .stage-glass-box,
+html.theme-light .hero-showcase-card .stage-glass-box {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
 }
 
 /* ==========================================================================

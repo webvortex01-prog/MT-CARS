@@ -29,6 +29,9 @@ window.MTCarsApp = (function () {
     activeVehicleModalId: null,
     pendingVehicleAfterGate: null,
     gateTimerTriggered: false,
+    cardSlideIndexes: {},
+    heroPhotoIndex: 0,
+    scrollyStep: 0,
     filters: {
       search: "",
       city: "",
@@ -431,6 +434,10 @@ window.MTCarsApp = (function () {
       const estInstallment = calculateInstallment(v.priceSale, estDown, 48);
       const isRegionalMatch = state.detectedCity && v.city === state.detectedCity;
       const isCompared = Array.isArray(state.compareList) && state.compareList.includes(v.id);
+      const galleryImgs = Array.isArray(v.gallery) && v.gallery.length ? v.gallery : [v.image];
+      const currentIdx = Math.min(state.cardSlideIndexes[v.id] || 0, galleryImgs.length - 1);
+      const hasMulti = galleryImgs.length > 1;
+      const dotsMax = Math.min(galleryImgs.length, 7);
 
       return `
         <article
@@ -443,19 +450,24 @@ window.MTCarsApp = (function () {
           } flex flex-col justify-between"
         >
           <div>
-            <!-- Foto Generosa com Moldura de Alto Contraste p/ Carros Brancos -->
-            <div class="relative h-56 overflow-hidden vehicle-photo-frame">
+            <!-- Foto com Mini-Carrossel Interativo Embutido (Passa todas as fotos direto aqui!) -->
+            <div
+              class="relative h-60 overflow-hidden vehicle-photo-frame select-none"
+              ontouchstart="MTCarsApp.onCardTouchStart(event)"
+              ontouchend="MTCarsApp.onCardTouchEnd(event, '${v.id}')"
+            >
               <img
-                src="${v.image}"
+                id="card-img-${v.id}"
+                src="${galleryImgs[currentIdx]}"
                 alt="${v.title}"
                 loading="lazy"
                 onclick="MTCarsApp.openVehicleDetail('${v.id}')"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+                class="card-slide-img w-full h-full object-cover group-hover:scale-105 cursor-pointer"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/35 pointer-events-none"></div>
 
               <!-- Topo Esquerdo: Cidade MT -->
-              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 z-10">
                 <span class="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[11px] font-semibold text-white keep-white-text inline-flex items-center gap-1 border border-white/15">
                   <i data-lucide="map-pin" class="w-3 h-3 text-amber-400"></i>
                   <span>${v.city} - ${v.uf}</span>
@@ -463,16 +475,16 @@ window.MTCarsApp = (function () {
                 ${isRegionalMatch ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-extrabold">Sua Região</span>` : ""}
               </div>
 
-              <!-- Topo Direito: Botões Tela Cheia + Comparar -->
-              <div class="absolute top-3 right-3 flex items-center gap-1.5">
+              <!-- Topo Direito: Tela Cheia + Contador Dinâmico + Comparar -->
+              <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
                 <button
                   type="button"
-                  onclick="event.stopPropagation(); MTCarsApp.openFullscreenLightbox('${v.id}', 0);"
-                  title="Ver Fotos em Tela Cheia com Zoom"
+                  onclick="event.stopPropagation(); MTCarsApp.openFullscreenLightbox('${v.id}', MTCarsApp.state.cardSlideIndexes['${v.id}'] || 0);"
+                  title="Ampliar em Tela Cheia com Super Zoom"
                   class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/75 hover:bg-black text-white keep-white-text backdrop-blur-md transition inline-flex items-center gap-1 shadow border border-white/15"
                 >
                   <i data-lucide="maximize-2" class="w-3 h-3 text-amber-400"></i>
-                  <span>${Array.isArray(v.gallery) && v.gallery.length ? v.gallery.length : 1} fotos</span>
+                  <span id="card-counter-${v.id}">${currentIdx + 1}/${galleryImgs.length}</span>
                 </button>
                 <button
                   type="button"
@@ -488,16 +500,56 @@ window.MTCarsApp = (function () {
                 </button>
               </div>
 
-              <!-- Base da Foto: Selo de Economia FIPE & Ref -->
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <!-- Setas Laterais do Carrossel Direto no Card -->
+              ${
+                hasMulti
+                  ? `
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); MTCarsApp.stepCardPhoto('${v.id}', -1);"
+                      aria-label="Foto anterior"
+                      class="card-carousel-arrow absolute left-2.5 top-1/2 -translate-y-1/2 z-10 opacity-90 sm:opacity-75 group-hover:opacity-100"
+                    >
+                      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); MTCarsApp.stepCardPhoto('${v.id}', 1);"
+                      aria-label="Próxima foto"
+                      class="card-carousel-arrow absolute right-2.5 top-1/2 -translate-y-1/2 z-10 opacity-90 sm:opacity-75 group-hover:opacity-100"
+                    >
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  `
+                  : ""
+              }
+
+              <!-- Base da Foto: Bolinhas Indicadoras + Selo FIPE & Ref -->
+              <div class="absolute bottom-2.5 left-3 right-3 z-10 space-y-2">
                 ${
-                  fipeDiff > 0
-                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-extrabold shadow">
-                        -${formatBRL(fipeDiff)} abaixo da FIPE
-                       </span>`
-                    : `<span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 text-zinc-200 text-[11px] font-semibold keep-white-text">${v.highlightTag || "Vistoriado"}</span>`
+                  hasMulti
+                    ? `
+                      <div id="card-dots-${v.id}" class="flex items-center justify-center gap-1.5">
+                        ${Array.from({ length: dotsMax })
+                          .map((_, di) => {
+                            const activeDot = currentIdx % dotsMax === di;
+                            return `<button type="button" onclick="event.stopPropagation(); MTCarsApp.setCardPhoto('${v.id}', ${di});" class="card-carousel-dot ${activeDot ? "is-active" : ""}" aria-label="Ir para foto ${di + 1}"></button>`;
+                          })
+                          .join("")}
+                      </div>
+                    `
+                    : ""
                 }
-                <span class="text-[11px] font-mono text-zinc-200 bg-black/70 px-2 py-0.5 rounded-md keep-white-text border border-white/10">${v.ref}</span>
+                <div class="flex items-center justify-between gap-2">
+                  ${
+                    fipeDiff > 0
+                      ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-extrabold shadow">
+                          -${formatBRL(fipeDiff)} abaixo da FIPE
+                         </span>`
+                      : `<span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 text-zinc-200 text-[11px] font-semibold keep-white-text">${v.highlightTag || "Vistoriado"}</span>`
+                  }
+                  <span class="text-[11px] font-mono text-zinc-200 bg-black/70 px-2 py-0.5 rounded-md keep-white-text border border-white/10">${v.ref}</span>
+                </div>
               </div>
             </div>
 
@@ -520,7 +572,7 @@ window.MTCarsApp = (function () {
                 </h3>
               </div>
 
-              <!-- Cartão Discreto da Loja Parceira (Clicável para filtrar estoque da loja) -->
+              <!-- Cartão Discreto da Loja Parceira -->
               <button
                 type="button"
                 onclick="event.stopPropagation(); MTCarsApp.filterByStoreName('${String(v.garageName || "Loja Parceira MT").replace(/'/g, "\\'")}');"
@@ -577,7 +629,7 @@ window.MTCarsApp = (function () {
               type="button"
               onclick="event.stopPropagation(); MTCarsApp.openScheduleVisitModal('${v.id}');"
               title="Agendar Visita VIP na Loja"
-              class="py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 transition shrink-0 shadow"
+              class="btn-premium-gold py-2.5 px-3.5 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition shrink-0 shadow"
             >
               <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
               <span>Agendar VIP</span>
@@ -587,8 +639,282 @@ window.MTCarsApp = (function () {
       `;
     }).join("");
 
+    renderHeroShowcase();
     renderPublicPartnerStores();
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  // =========================================================================
+  // CARROSSEL INTERATIVO DIRETO NOS CARDS + SWIPE MOBILE + PALCO 3D DO HERO
+  // =========================================================================
+  function setCardPhoto(vehicleId, newIndex) {
+    const v = state.vehicles.find((item) => item.id === vehicleId);
+    if (!v) return;
+    const imgs = Array.isArray(v.gallery) && v.gallery.length ? v.gallery : [v.image];
+    const safeIdx = ((newIndex % imgs.length) + imgs.length) % imgs.length;
+    state.cardSlideIndexes[vehicleId] = safeIdx;
+
+    const imgEl = document.getElementById(`card-img-${vehicleId}`);
+    if (imgEl) {
+      imgEl.style.opacity = "0.25";
+      setTimeout(() => {
+        imgEl.src = imgs[safeIdx];
+        imgEl.style.opacity = "1";
+      }, 95);
+    }
+
+    const counterEl = document.getElementById(`card-counter-${vehicleId}`);
+    if (counterEl) {
+      counterEl.textContent = `${safeIdx + 1}/${imgs.length}`;
+    }
+
+    const dotsWrap = document.getElementById(`card-dots-${vehicleId}`);
+    if (dotsWrap) {
+      const dots = dotsWrap.querySelectorAll(".card-carousel-dot");
+      const activePos = safeIdx % Math.max(1, dots.length);
+      dots.forEach((d, idx) => d.classList.toggle("is-active", idx === activePos));
+    }
+  }
+
+  function stepCardPhoto(vehicleId, delta) {
+    const current = state.cardSlideIndexes[vehicleId] || 0;
+    setCardPhoto(vehicleId, current + delta);
+  }
+
+  let cardTouchStartX = 0;
+  function onCardTouchStart(e) {
+    if (e.touches && e.touches.length) {
+      cardTouchStartX = e.touches[0].clientX;
+    }
+  }
+
+  function onCardTouchEnd(e, vehicleId) {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    const diff = e.changedTouches[0].clientX - cardTouchStartX;
+    if (Math.abs(diff) > 36) {
+      stepCardPhoto(vehicleId, diff < 0 ? 1 : -1);
+    }
+  }
+
+  function renderHeroShowcase() {
+    const box = document.getElementById("hero-featured-showcase");
+    if (!box) return;
+    const available = (state.vehicles || []).filter((v) => v.status !== "Vendido" && v.photoStatus !== "pending_photos");
+    const feat = available[0];
+    if (!feat) return;
+
+    const imgs = Array.isArray(feat.gallery) && feat.gallery.length ? feat.gallery : [feat.image];
+    const idx = ((state.heroPhotoIndex || 0) % imgs.length + imgs.length) % imgs.length;
+    const fipeDiff = Math.max(0, Number(feat.priceFipe) - Number(feat.priceSale));
+
+    box.innerHTML = `
+      <div class="flex items-center justify-between gap-2 px-1">
+        <span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Destaque Real da Semana
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black">
+          ${feat.city} - ${feat.uf}
+        </span>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden h-56 sm:h-64 border border-white/15 bg-zinc-950 select-none">
+        <img
+          id="hero-showcase-img"
+          src="${imgs[idx]}"
+          alt="${feat.title}"
+          onclick="MTCarsApp.openFullscreenLightbox('${feat.id}', MTCarsApp.state.heroPhotoIndex || 0)"
+          class="card-slide-img w-full h-full object-cover cursor-zoom-in"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none"></div>
+
+        ${
+          imgs.length > 1
+            ? `
+              <button type="button" onclick="MTCarsApp.stepHeroPhoto(-1)" aria-label="Foto anterior do destaque"
+                class="card-carousel-arrow absolute left-2.5 top-1/2 -translate-y-1/2 z-10">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="MTCarsApp.stepHeroPhoto(1)" aria-label="Próxima foto do destaque"
+                class="card-carousel-arrow absolute right-2.5 top-1/2 -translate-y-1/2 z-10">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            `
+            : ""
+        }
+
+        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+          ${fipeDiff > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-black shadow">-${formatBRL(fipeDiff)} da FIPE</span>` : "<span></span>"}
+          <span id="hero-showcase-counter" class="px-2.5 py-1 rounded-full bg-black/75 border border-white/20 text-[11px] font-bold text-white keep-white-text">
+            Foto ${idx + 1} de ${imgs.length}
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-3 px-1">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="font-editorial text-lg font-extrabold text-white truncate">${feat.title}</h3>
+            <p class="text-xs text-blue-100 truncate">
+              🏪 ${feat.garageName} • ${feat.year} • ${Number(feat.km).toLocaleString("pt-BR")} km
+            </p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-[10px] text-amber-300 font-bold uppercase block">Na Loja</span>
+            <strong class="font-editorial text-xl font-black text-white">${formatBRL(feat.priceSale)}</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="MTCarsApp.openVehicleDetail('${feat.id}')"
+            class="py-2.5 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white keep-white-text font-bold text-xs transition">
+            Ver Ficha Completa
+          </button>
+          <button type="button" onclick="MTCarsApp.openScheduleVisitModal('${feat.id}')"
+            class="btn-premium-gold py-2.5 px-3 rounded-xl font-black text-xs shadow-lg transition">
+            Agendar Visita VIP
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function stepHeroPhoto(delta) {
+    const available = (state.vehicles || []).filter((v) => v.status !== "Vendido" && v.photoStatus !== "pending_photos");
+    const feat = available[0];
+    if (!feat) return;
+    const imgs = Array.isArray(feat.gallery) && feat.gallery.length ? feat.gallery : [feat.image];
+    state.heroPhotoIndex = (((state.heroPhotoIndex || 0) + delta) % imgs.length + imgs.length) % imgs.length;
+
+    const imgEl = document.getElementById("hero-showcase-img");
+    const counterEl = document.getElementById("hero-showcase-counter");
+    if (imgEl) {
+      imgEl.style.opacity = "0.25";
+      setTimeout(() => {
+        imgEl.src = imgs[state.heroPhotoIndex];
+        imgEl.style.opacity = "1";
+      }, 95);
+    }
+    if (counterEl) {
+      counterEl.textContent = `Foto ${state.heroPhotoIndex + 1} de ${imgs.length}`;
+    }
+  }
+
+  // =========================================================================
+  // MOTOR DE SCROLLYTELLING + SCROLL REVEAL + CONTADORES ANIMADOS
+  // =========================================================================
+  const SCROLLY_LABELS = [
+    "Cena 01 / 04 • Vitrine Estadual Verificada",
+    "Cena 02 / 04 • Protocolo VIP de Visita na Loja",
+    "Cena 03 / 04 • Negociação Direta com o Lojista",
+    "Cena 04 / 04 • Portal Exclusivo dos Lojistas MT"
+  ];
+
+  function setScrollyStep(stepIdx) {
+    const safe = Math.max(0, Math.min(3, Number(stepIdx) || 0));
+    state.scrollyStep = safe;
+
+    document.querySelectorAll("[data-scrolly-step]").forEach((el) => {
+      const idx = Number(el.getAttribute("data-scrolly-step"));
+      el.classList.toggle("is-active", idx === safe);
+    });
+
+    document.querySelectorAll("[data-scrolly-scene]").forEach((el) => {
+      const idx = Number(el.getAttribute("data-scrolly-scene"));
+      el.classList.toggle("is-active", idx === safe);
+    });
+
+    document.querySelectorAll("[data-scrolly-dot]").forEach((dot) => {
+      const idx = Number(dot.getAttribute("data-scrolly-dot"));
+      if (idx === safe) {
+        dot.className = "scrolly-dot w-7 h-1.5 rounded-full bg-amber-400 transition-all";
+      } else {
+        dot.className = "scrolly-dot w-2 h-1.5 rounded-full bg-white/30 transition-all";
+      }
+    });
+
+    const lbl = document.getElementById("scrolly-stage-label");
+    if (lbl) lbl.textContent = SCROLLY_LABELS[safe] || SCROLLY_LABELS[0];
+  }
+
+  let scrollEngineInitialized = false;
+  function initScrollAnimations() {
+    if (scrollEngineInitialized) return;
+    scrollEngineInitialized = true;
+
+    // 1. Barra de Progresso Cinematográfica no Topo
+    const progressBar = document.getElementById("scroll-progress-bar");
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        if (progressBar) {
+          const scrollTop = window.scrollY || document.documentElement.scrollTop;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+          progressBar.style.width = `${pct}%`;
+        }
+        ticking = false;
+      });
+    }, { passive: true });
+
+    // 2. Scroll Reveal Suave nas Seções
+    if ("IntersectionObserver" in window) {
+      const revealObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll(".reveal-on-scroll").forEach((el) => revealObs.observe(el));
+
+      // 3. Scrollytelling Automático conforme você desce pelos 4 Capítulos
+      const scrollyObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const stepIdx = Number(entry.target.getAttribute("data-scrolly-step"));
+              if (!Number.isNaN(stepIdx)) {
+                setScrollyStep(stepIdx);
+              }
+            }
+          });
+        },
+        { rootMargin: "-30% 0px -45% 0px", threshold: 0.15 }
+      );
+      document.querySelectorAll("[data-scrolly-step]").forEach((el) => scrollyObs.observe(el));
+
+      // 4. Contadores Numéricos Animados (0 -> 142, 0 -> 100%)
+      const countObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = Number(el.getAttribute("data-target")) || 0;
+            const duration = 900;
+            const startTime = performance.now();
+            function tick(now) {
+              const progress = Math.min(1, (now - startTime) / duration);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              el.textContent = String(Math.round(target * eased));
+              if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            countObs.unobserve(el);
+          });
+        },
+        { threshold: 0.4 }
+      );
+      document.querySelectorAll(".count-up-num").forEach((el) => countObs.observe(el));
+    } else {
+      document.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-visible"));
+    }
   }
 
   function renderPublicPartnerStores() {
@@ -1547,6 +1873,7 @@ window.MTCarsApp = (function () {
     updateClientHeaderStatus();
     renderPublicVitrine();
     updateDemoBarBadges();
+    initScrollAnimations();
 
     showToast(`🎉 Bem-vindo(a), ${name}! Simulador Oficial e ofertas de ${city}-MT liberados.`, "emerald");
 
@@ -2660,6 +2987,7 @@ window.MTCarsApp = (function () {
     updateClientHeaderStatus();
     renderPublicVitrine();
     updateDemoBarBadges();
+    initScrollAnimations();
     if (window.location.protocol.startsWith("http")) {
       fetch("/api/reset", { method: "POST" }).catch(() => {});
     }
@@ -3009,6 +3337,7 @@ window.MTCarsApp = (function () {
     updateClientHeaderStatus();
     renderPublicVitrine();
     updateDemoBarBadges();
+    initScrollAnimations();
 
     // Verifica se a aba foi aberta com ?view=admin (Ex: Segunda Aba lado a lado)
     const params = new URLSearchParams(window.location.search);
@@ -3057,6 +3386,12 @@ window.MTCarsApp = (function () {
     renderPublicVitrine,
     renderPublicPartnerStores,
     filterByStoreName,
+    setCardPhoto,
+    stepCardPhoto,
+    onCardTouchStart,
+    onCardTouchEnd,
+    stepHeroPhoto,
+    setScrollyStep,
     onCardHover,
     openVehicleDetail,
     closeVehicleDetailModal,
