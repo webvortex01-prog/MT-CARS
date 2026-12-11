@@ -371,7 +371,7 @@ window.MTCarsApp = (function () {
     let filtered = availableVehicles.filter((v) => {
       const q = state.filters.search.trim().toLowerCase();
       if (q) {
-        const hay = `${v.brand} ${v.model} ${v.title} ${v.city} ${v.ref} ${v.category}`.toLowerCase();
+        const hay = `${v.brand} ${v.model} ${v.title} ${v.city} ${v.ref} ${v.category} ${v.garageName || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       if (state.filters.city && v.city !== state.filters.city) return false;
@@ -436,15 +436,15 @@ window.MTCarsApp = (function () {
         <article
           onmouseenter="MTCarsApp.onCardHover('${v.id}')"
           style="animation-delay: ${Math.min(idx * 45, 280)}ms"
-          class="group glass-panel vehicle-card-clean animate-fade-up rounded-2xl overflow-hidden border ${
+          class="group glass-panel vehicle-card-clean animate-fade-up rounded-3xl overflow-hidden border ${
             isRegionalMatch
-              ? "border-emerald-500/60"
-              : "border-zinc-800/90 hover:border-zinc-600"
+              ? "border-emerald-500/70"
+              : "border-zinc-800/90 hover:border-blue-500"
           } flex flex-col justify-between"
         >
           <div>
-            <!-- Foto Limpa e Direta com Moldura de Alto Contraste p/ Carros Brancos -->
-            <div class="relative h-52 overflow-hidden vehicle-photo-frame">
+            <!-- Foto Generosa com Moldura de Alto Contraste p/ Carros Brancos -->
+            <div class="relative h-56 overflow-hidden vehicle-photo-frame">
               <img
                 src="${v.image}"
                 alt="${v.title}"
@@ -452,121 +452,258 @@ window.MTCarsApp = (function () {
                 onclick="MTCarsApp.openVehicleDetail('${v.id}')"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none"></div>
 
-              <!-- Topo Esquerdo: Cidade MT bem discreta e pequena para Cooperados saberem onde está -->
-              <div class="absolute top-2.5 left-2.5 flex items-center gap-1">
-                <span class="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] font-medium text-white keep-white-text flex items-center gap-1">
-                  📍 ${v.city}-${v.uf}
+              <!-- Topo Esquerdo: Cidade MT -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-[11px] font-semibold text-white keep-white-text inline-flex items-center gap-1 border border-white/15">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-amber-400"></i>
+                  <span>${v.city} - ${v.uf}</span>
                 </span>
-                ${isRegionalMatch ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500 text-zinc-950 text-[9px] font-extrabold">Sua Região</span>` : ""}
+                ${isRegionalMatch ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-extrabold">Sua Região</span>` : ""}
               </div>
 
-              <!-- Topo Direito: Botões Práticos Tela Cheia + Comparar -->
-              <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+              <!-- Topo Direito: Botões Tela Cheia + Comparar -->
+              <div class="absolute top-3 right-3 flex items-center gap-1.5">
                 <button
                   type="button"
                   onclick="event.stopPropagation(); MTCarsApp.openFullscreenLightbox('${v.id}', 0);"
                   title="Ver Fotos em Tela Cheia com Zoom"
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/75 hover:bg-black text-white keep-white-text backdrop-blur-md transition flex items-center gap-1 shadow"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/75 hover:bg-black text-white keep-white-text backdrop-blur-md transition inline-flex items-center gap-1 shadow border border-white/15"
                 >
-                  <span>🔍 Tela Cheia (${Array.isArray(v.gallery) && v.gallery.length ? v.gallery.length : 1})</span>
+                  <i data-lucide="maximize-2" class="w-3 h-3 text-amber-400"></i>
+                  <span>${Array.isArray(v.gallery) && v.gallery.length ? v.gallery.length : 1} fotos</span>
                 </button>
                 <button
                   type="button"
                   onclick="event.stopPropagation(); MTCarsApp.toggleCompareVehicle('${v.id}');"
                   title="Adicionar ao Comparador"
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold backdrop-blur-md transition ${
+                  class="w-7 h-7 rounded-full text-[11px] font-bold backdrop-blur-md transition flex items-center justify-center border border-white/15 ${
                     isCompared
                       ? "bg-amber-500 text-zinc-950 shadow"
-                      : "bg-black/70 text-zinc-200 hover:bg-black/90 keep-white-text"
+                      : "bg-black/75 text-zinc-200 hover:bg-black keep-white-text"
                   }"
                 >
-                  ${isCompared ? "✔" : "⚖️"}
+                  ${isCompared ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : `<i data-lucide="scale" class="w-3.5 h-3.5"></i>`}
                 </button>
               </div>
 
-              <!-- Base da Foto: Único Selo de Economia FIPE -->
-              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+              <!-- Base da Foto: Selo de Economia FIPE & Ref -->
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
                 ${
                   fipeDiff > 0
-                    ? `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-zinc-950 text-[11px] font-extrabold shadow">
-                        -${formatBRL(fipeDiff)} da FIPE
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-extrabold shadow">
+                        -${formatBRL(fipeDiff)} abaixo da FIPE
                        </span>`
-                    : `<span class="px-2.5 py-0.5 rounded-md bg-zinc-900/90 text-zinc-200 text-[11px] font-semibold keep-white-text">${v.highlightTag || "Vistoriado"}</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg bg-zinc-900/90 text-zinc-200 text-[11px] font-semibold keep-white-text">${v.highlightTag || "Vistoriado"}</span>`
                 }
-                <span class="text-[11px] font-mono text-zinc-200 bg-black/60 px-2 py-0.5 rounded keep-white-text">${v.ref}</span>
+                <span class="text-[11px] font-mono text-zinc-200 bg-black/70 px-2 py-0.5 rounded-md keep-white-text border border-white/10">${v.ref}</span>
               </div>
             </div>
 
-            <!-- Corpo Prático e Limpo -->
-            <div class="p-4">
-              <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
-                <span class="font-semibold text-blue-400 uppercase tracking-wide">${v.category}</span>
-                <span class="text-emerald-400 font-medium">✔ Loja Verificada</span>
+            <!-- Corpo Editorial do Card -->
+            <div class="p-5 space-y-3.5">
+              <div>
+                <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+                  <span class="font-extrabold text-blue-400 uppercase tracking-wider">${v.category}</span>
+                  <span class="text-emerald-400 font-bold inline-flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Loja Verificada</span>
+                  </span>
+                </div>
+
+                <h3
+                  onclick="MTCarsApp.openVehicleDetail('${v.id}')"
+                  class="font-editorial text-lg font-extrabold text-white group-hover:text-blue-400 transition line-clamp-1 cursor-pointer"
+                >
+                  ${v.title}
+                </h3>
               </div>
 
-              <h3
-                onclick="MTCarsApp.openVehicleDetail('${v.id}')"
-                class="text-base font-extrabold text-white group-hover:text-blue-400 transition line-clamp-1 cursor-pointer mb-1.5"
+              <!-- Cartão Discreto da Loja Parceira (Clicável para filtrar estoque da loja) -->
+              <button
+                type="button"
+                onclick="event.stopPropagation(); MTCarsApp.filterByStoreName('${String(v.garageName || "Loja Parceira MT").replace(/'/g, "\\'")}');"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800/90 hover:border-blue-500/60 text-xs transition text-left"
+                title="Ver todos os veículos desta loja"
               >
-                ${v.title}
-              </h3>
+                <span class="font-bold text-zinc-200 truncate inline-flex items-center gap-1.5">
+                  <i data-lucide="store" class="w-3.5 h-3.5 text-blue-400 shrink-0"></i>
+                  <span class="truncate">${v.garageName || "Loja Parceira MT"}</span>
+                </span>
+                <span class="text-amber-400 font-extrabold shrink-0 text-[11px]">★ ${window.MTCarsData.getStoreProfile(v).rating}</span>
+              </button>
 
-              <!-- Identificação da Loja Parceira (Passa Confiança na Vitrine!) -->
-              <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800/90 text-[11px] mb-2.5">
-                <span class="font-bold text-zinc-200 truncate">🏪 ${v.garageName || "Loja Parceira MT"}</span>
-                <span class="text-amber-400 font-bold shrink-0">⭐ ${window.MTCarsData.getStoreProfile(v).rating}</span>
+              <!-- Linha de Especificações -->
+              <div class="grid grid-cols-3 gap-2 text-[11px] text-zinc-400 pb-3.5 border-b border-zinc-800/80">
+                <div class="px-2 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800/60 text-center">
+                  <span class="block text-[9px] uppercase text-zinc-500">Ano</span>
+                  <strong class="text-zinc-200 font-bold">${v.year}</strong>
+                </div>
+                <div class="px-2 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800/60 text-center">
+                  <span class="block text-[9px] uppercase text-zinc-500">KM</span>
+                  <strong class="text-zinc-200 font-bold">${Number(v.km).toLocaleString("pt-BR")}</strong>
+                </div>
+                <div class="px-2 py-1.5 rounded-lg bg-zinc-950/70 border border-zinc-800/60 text-center">
+                  <span class="block text-[9px] uppercase text-zinc-500">Câmbio</span>
+                  <strong class="text-zinc-200 font-bold truncate block">${v.transmission}</strong>
+                </div>
               </div>
 
-              <!-- Linha Única de Especificações (Prática e Sem Poluição) -->
-              <div class="flex items-center gap-2 text-xs text-zinc-400 pb-3 mb-3 border-b border-zinc-800/80">
-                <span class="font-semibold text-zinc-200">${v.year}</span>
-                <span>•</span>
-                <span>${Number(v.km).toLocaleString("pt-BR")} km</span>
-                <span>•</span>
-                <span>${v.transmission}</span>
-                <span>•</span>
-                <span>${v.fuel}</span>
-              </div>
-
-              <!-- Preço Claro + Parcela Estimada na Loja -->
-              <div class="flex items-baseline justify-between">
+              <!-- Preço Forte + Estimativa de Parcela na Loja -->
+              <div class="flex items-baseline justify-between gap-2">
                 <div>
-                  <span class="text-[10px] uppercase tracking-wider text-zinc-400 block">Valor Anunciado</span>
-                  <span class="text-xl font-black text-white">${formatBRL(v.priceSale)}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Valor na Loja</span>
+                  <span class="font-editorial text-2xl font-black text-white tracking-tight">${formatBRL(v.priceSale)}</span>
                 </div>
                 <div class="text-right">
-                  <span class="text-[10px] text-zinc-400 block">FIPE: <del>${formatBRL(v.priceFipe)}</del></span>
-                  <span class="text-xs font-bold text-emerald-400">Est. 48x ${formatBRL(estInstallment)}</span>
+                  <span class="text-[11px] text-zinc-400 block">FIPE: <del>${formatBRL(v.priceFipe)}</del></span>
+                  <span class="text-xs font-extrabold text-emerald-400">Est. 48x ${formatBRL(estInstallment)}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Botões Práticos: Ver Ficha + Agendar Visita -->
-          <div class="px-4 pb-4 flex items-center gap-2">
+          <!-- Ações do Card: Ver Ficha & Loja + Agendar Visita VIP -->
+          <div class="px-5 pb-5 flex items-center gap-2">
             <button
               onclick="MTCarsApp.openVehicleDetail('${v.id}')"
-              class="flex-1 py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs flex items-center justify-center gap-1.5 transition"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs flex items-center justify-center gap-1.5 transition shadow"
             >
-              <span>Ver Ficha & Loja</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <span>Ver Ficha e Loja</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </button>
             <button
               type="button"
               onclick="event.stopPropagation(); MTCarsApp.openScheduleVisitModal('${v.id}');"
               title="Agendar Visita VIP na Loja"
-              class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition shrink-0 shadow"
+              class="py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs flex items-center justify-center gap-1.5 transition shrink-0 shadow"
             >
-              <span>📅 Agendar</span>
+              <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+              <span>Agendar VIP</span>
             </button>
           </div>
         </article>
       `;
     }).join("");
 
+    renderPublicPartnerStores();
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  function renderPublicPartnerStores() {
+    const grid = document.getElementById("public-partner-stores-grid");
+    if (!grid) return;
+
+    const storesMap = {};
+    const availableVehicles = (state.vehicles || []).filter((v) => v.status !== "Vendido" && v.photoStatus !== "pending_photos");
+
+    (state.partnerStores || []).forEach((st) => {
+      const key = (st.name || "").trim().toLowerCase();
+      if (!key) return;
+      storesMap[key] = {
+        name: st.name,
+        city: st.city || "Cuiabá",
+        region: st.region || `${st.city || "Cuiabá"} - MT`,
+        years: st.years || "Parceira Verificada MT Car",
+        rating: st.rating || "4.9",
+        bio: st.bio || `Loja parceira verificada MT Car em ${st.city || "MT"}. Financiamento, alienação e fechamento direto na loja.`,
+        activeCount: 0
+      };
+    });
+
+    availableVehicles.forEach((v) => {
+      const storeName = v.garageName || "Loja Parceira MT";
+      const key = storeName.trim().toLowerCase();
+      const profile = window.MTCarsData.getStoreProfile(v);
+      if (!storesMap[key]) {
+        storesMap[key] = {
+          name: profile.name,
+          city: v.city || "Cuiabá",
+          region: profile.region,
+          years: profile.years,
+          rating: profile.rating,
+          bio: profile.bio,
+          activeCount: 0
+        };
+      }
+      storesMap[key].activeCount += 1;
+    });
+
+    const list = Object.values(storesMap).sort((a, b) => b.activeCount - a.activeCount);
+    grid.innerHTML = list.map((st) => {
+      const initials = st.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "MT";
+      const escapedName = st.name.replace(/'/g, "\\'");
+      return `
+        <div class="glass-panel store-trust-card rounded-2xl p-5 border border-zinc-800 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text font-black text-sm shrink-0 shadow">
+                  ${initials}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold inline-flex items-center gap-1">
+                      <i data-lucide="shield-check" class="w-3 h-3"></i> Verificada
+                    </span>
+                    <span class="text-[11px] font-extrabold text-amber-400">★ ${st.rating}</span>
+                  </div>
+                  <h3 class="font-editorial text-base font-extrabold text-white truncate mt-0.5">${st.name}</h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-400">
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-400"></i> ${st.region}
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i> ${st.years}
+              </span>
+            </div>
+
+            <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3">
+              ${st.bio}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-400">
+              ${st.activeCount} ${st.activeCount === 1 ? "oferta ativa" : "ofertas ativas"}
+            </span>
+            <button
+              type="button"
+              onclick="MTCarsApp.filterByStoreName('${escapedName}')"
+              class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs transition inline-flex items-center gap-1.5 shadow"
+            >
+              <span>Ver Estoque desta Loja</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function filterByStoreName(storeName) {
+    state.filters.category = "";
+    state.filters.city = "";
+    state.filters.priceRange = "";
+    state.filters.minYear = "";
+    state.filters.transmission = "";
+    const searchInput = document.getElementById("filter-search-input");
+    if (searchInput) searchInput.value = storeName;
+    ["filter-city-select", "filter-category-select", "filter-price-select", "filter-year-select", "filter-transmission-select", "header-city-select"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    applyPublicFilters();
+    const estoqueSection = document.getElementById("estoque-section");
+    if (estoqueSection) {
+      estoqueSection.scrollIntoView({ behavior: "smooth" });
+    }
+    showToast(`🏪 Exibindo ofertas verificadas da loja: ${storeName}`, "emerald");
   }
 
   let lastHoveredVehicleId = null;
@@ -2484,9 +2621,9 @@ window.MTCarsApp = (function () {
     document.querySelectorAll(".quick-cat-pill").forEach((btn) => {
       const btnCat = btn.getAttribute("data-cat") || "";
       if (btnCat === state.filters.category) {
-        btn.className = "quick-cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white border border-blue-500 shadow-lg shadow-blue-700/25 transition";
+        btn.className = "quick-cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white keep-white-text border border-blue-500 shadow transition inline-flex items-center gap-1.5";
       } else {
-        btn.className = "quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition";
+        btn.className = "quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5";
       }
     });
     trackVisitorAction(state.filters.category ? `🚜 Filtrou categoria: ${state.filters.category}` : `🚘 Visualizando todas as categorias na Vitrine`);
@@ -2842,12 +2979,12 @@ window.MTCarsApp = (function () {
     const newVal = current.toLowerCase() === brandName.toLowerCase() ? "" : brandName;
     if (searchInput) searchInput.value = newVal;
 
-    document.querySelectorAll(".brand-shortcut-pill").forEach((btn) => {
+    document.querySelectorAll(".quick-brand-pill").forEach((btn) => {
       const b = btn.getAttribute("data-brand") || "";
       if (b.toLowerCase() === newVal.toLowerCase()) {
-        btn.className = "brand-shortcut-pill px-3.5 py-2 rounded-xl text-xs font-extrabold bg-blue-700 text-white keep-white-text border border-blue-500 shadow transition shrink-0";
+        btn.className = "quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 border border-amber-400 shadow transition";
       } else {
-        btn.className = "brand-shortcut-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 transition shrink-0";
+        btn.className = "quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition";
       }
     });
 
@@ -2918,6 +3055,8 @@ window.MTCarsApp = (function () {
     calculateInstallment,
     detectUserLocation,
     renderPublicVitrine,
+    renderPublicPartnerStores,
+    filterByStoreName,
     onCardHover,
     openVehicleDetail,
     closeVehicleDetailModal,

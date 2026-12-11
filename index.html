@@ -4,15 +4,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MT CAR | Portal Estadual de Veículos e Motos do Mato Grosso</title>
+  <title>MT CAR | Vitrine Oficial das Melhores Lojas de Veículos de Mato Grosso</title>
   <meta name="description"
-    content="A maior corretora e plataforma digital de intermediação de veículos auditados das melhores garagens do Estado de Mato Grosso." />
+    content="Conectamos você às lojas e garagens parceiras verificadas em todo o Estado de Mato Grosso. Confira estoque atualizado, compare preços e agende sua visita VIP." />
 
-  <!-- Google Fonts: Inter & Orbitron -->
+  <!-- Google Fonts: Inter, Plus Jakarta Sans & Orbitron -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <!-- TailwindCSS CDN com Tema Dark Luxury Automotive -->
@@ -46,16 +46,16 @@
   <div id="view-public-vitrine" class="min-h-screen flex flex-col">
 
     <!-- Top Regional Bar -->
-    <div class="bg-zinc-900/90 border-b border-zinc-800/80 py-2 px-4 text-xs">
+    <div class="section-dark-band border-b border-blue-900/60 py-2 px-4 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold">
+          <span class="inline-flex items-center gap-1.5 text-emerald-400 font-bold tracking-wide">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            INTERMEDIAÇÃO SEGURA EM TODO O MATO GROSSO
+            REDE CREDENCIADA EM TODO O MATO GROSSO
           </span>
           <span id="header-audited-count"
-            class="hidden md:inline-block px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">
-            10 Veículos Auditados em MT
+            class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-blue-100 font-semibold">
+            Veículos de Lojas Verificadas em MT
           </span>
         </div>
 
@@ -63,25 +63,25 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="header-city-select"
             onchange="document.getElementById('filter-city-select').value=this.value; MTCarsApp.applyPublicFilters();"
-            class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-zinc-200 outline-none focus:border-blue-500">
-            <option value="">📍 Todo o Mato Grosso (142 Cidades)</option>
+            class="bg-zinc-950 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white outline-none focus:border-amber-400">
+            <option value="">Todo o Mato Grosso (142 Cidades)</option>
           </select>
 
           <button id="btn-detect-location" onclick="MTCarsApp.detectUserLocation()"
-            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-amber-400 font-semibold flex items-center gap-1.5 transition">
+            class="px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/20 text-amber-300 font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i>
-            <span>📍 Detectar minha localização</span>
+            <span>Detectar minha cidade</span>
           </button>
         </div>
       </div>
     </div>
 
     <!-- Header Principal Fixo -->
-    <header class="glass-header sticky top-0 z-30">
+    <header class="glass-header sticky top-0 z-30 shadow-lg shadow-blue-950/20">
       <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <!-- Logo MT CAR com Bandeira Oficial do Mato Grosso (Azul, Branco, Verde e Estrela Amarela) -->
+        <!-- Logo MT CAR com Bandeira Oficial do Mato Grosso -->
         <a href="#" onclick="MTCarsApp.clearPublicFilters(); return false;" class="flex items-center gap-3 group">
-          <div class="mt-flag-badge" title="Bandeira Oficial de Mato Grosso">
+          <div class="mt-flag-badge shadow-md" title="Bandeira Oficial de Mato Grosso">
             <svg viewBox="0 0 60 42" class="w-full h-full">
               <rect width="60" height="42" fill="#0038A8" />
               <polygon points="30,4 55,21 30,38 5,21" fill="#FFFFFF" />
@@ -94,15 +94,22 @@
               <span class="font-display text-2xl font-black tracking-wider text-white">MT <span
                   class="text-amber-400">CAR</span></span>
               <span
-                class="px-2 py-0.5 rounded bg-emerald-500 text-zinc-950 text-[10px] font-extrabold uppercase">Mato Grosso</span>
+                class="px-2 py-0.5 rounded-md bg-emerald-500 text-zinc-950 text-[10px] font-extrabold uppercase tracking-wide">Mato Grosso</span>
             </div>
-            <p class="text-[11px] text-zinc-200">Divulgação Oficial, Leads & Agendamentos VIP nas Melhores Lojas de MT</p>
+            <p class="text-[11px] text-blue-100 font-medium">Portal Oficial das Lojas Verificadas de MT</p>
           </div>
         </a>
 
+        <!-- Navegação Editorial Desktop -->
+        <nav class="hidden xl:flex items-center gap-6 text-xs font-semibold text-blue-100">
+          <a href="#estoque-section" class="hover:text-amber-300 transition">Estoque</a>
+          <a href="#lojas-parceiras-section" class="hover:text-amber-300 transition">Lojas Credenciadas</a>
+          <a href="#como-funciona-section" class="hover:text-amber-300 transition">Como Funciona</a>
+          <a href="#para-lojistas-section" class="hover:text-amber-300 transition">Para Lojistas</a>
+        </nav>
+
         <!-- Ações do Header -->
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Badge Cliente Identificado -->
+        <div class="flex flex-wrap items-center gap-2">
           <div id="header-client-badge" onclick="MTCarsApp.openLeadGateModal('Atualizar Seus Dados VIP MT Car')"
             class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold items-center gap-1.5 cursor-pointer">
           </div>
@@ -115,90 +122,141 @@
           <button onclick="MTCarsApp.openLojistaPortal()"
             class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition shadow">
             <i data-lucide="store" class="w-4 h-4"></i>
-            <span>🏪 Área do Lojista (Login)</span>
+            <span>Área do Lojista</span>
           </button>
 
           <button onclick="MTCarsApp.openTrackOrderModal()"
-            class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
+            class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-semibold text-xs flex items-center gap-1.5 transition">
             <i data-lucide="file-search" class="w-4 h-4 text-emerald-400"></i>
-            <span class="hidden sm:inline">Rastrear Pedido</span>
+            <span class="hidden sm:inline">Rastrear</span>
           </button>
 
           <button onclick="MTCarsApp.switchViewMode('admin')"
             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white-text font-bold text-xs flex items-center gap-1.5 transition shadow">
             <i data-lucide="radar" class="w-4 h-4"></i>
-            <span>Painel Cooperados & Diretoria</span>
+            <span>Painel Equipe</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Hero & Barra Única de Busca Prática (Visual Clean Bandeira de MT) -->
-    <section class="hero-mesh-bg border-b border-zinc-800/80 py-7 px-4">
-      <div class="max-w-7xl mx-auto space-y-5">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300 block mb-1">
-              ⭐ Estoque Oficial Mato Grosso • Carros e Motos Verificados
-            </span>
-            <h1 class="hero-title-text text-2xl sm:text-4xl font-black text-white tracking-tight">
-              Hatch, Sedan, SUV, Camionetes e Motos em todo o MT
+    <!-- HERO IMERSIVO DE ALTO PADRÃO (CORES DA BANDEIRA DO MATO GROSSO) -->
+    <section class="hero-mt-premium pt-10 pb-12 sm:pt-14 sm:pb-16 px-4">
+      <div class="max-w-7xl mx-auto relative z-10 space-y-8">
+
+        <!-- Grid Editorial do Hero -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                Rede Oficial Credenciada • 142 Municípios de Mato Grosso
+              </span>
+            </div>
+
+            <h1 class="font-editorial hero-title-text text-3xl sm:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+              Encontre seu próximo veículo nas melhores lojas de Mato Grosso.
             </h1>
+
+            <p class="hero-keep-blue-soft text-sm sm:text-base text-blue-100 leading-relaxed max-w-2xl">
+              Conectamos você diretamente a garagens e lojas verificadas em todo o Estado. Compare ofertas abaixo da FIPE, inspecione cada foto em tela cheia e agende sua visita VIP — financiamento, carta contemplada e troca resolvidos direto com o lojista.
+            </p>
+
+            <!-- Pílulas Rápidas das 5 Categorias Oficiais -->
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="MTCarsApp.setQuickCategoryFilter('')" data-cat=""
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white keep-white-text border border-blue-500 shadow transition inline-flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Todos</span>
+              </button>
+              <button onclick="MTCarsApp.setQuickCategoryFilter('Hatch')" data-cat="Hatch"
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5">
+                <i data-lucide="car" class="w-3.5 h-3.5"></i>
+                <span>Hatch</span>
+              </button>
+              <button onclick="MTCarsApp.setQuickCategoryFilter('Sedan')" data-cat="Sedan"
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5">
+                <i data-lucide="car-front" class="w-3.5 h-3.5"></i>
+                <span>Sedan</span>
+              </button>
+              <button onclick="MTCarsApp.setQuickCategoryFilter('SUV')" data-cat="SUV"
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5">
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                <span>SUV</span>
+              </button>
+              <button onclick="MTCarsApp.setQuickCategoryFilter('Camionetes')" data-cat="Camionetes"
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5">
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                <span>Camionetes</span>
+              </button>
+              <button onclick="MTCarsApp.setQuickCategoryFilter('Motos')" data-cat="Motos"
+                class="quick-cat-pill px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition inline-flex items-center gap-1.5">
+                <i data-lucide="bike" class="w-3.5 h-3.5"></i>
+                <span>Motos</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Pílulas Rápidas das 5 Categorias Oficiais -->
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="MTCarsApp.setQuickCategoryFilter('')" data-cat=""
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white keep-white-text border border-blue-500 shadow transition">
-              Todos
-            </button>
-            <button onclick="MTCarsApp.setQuickCategoryFilter('Hatch')" data-cat="Hatch"
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">
-              🚗 Hatch
-            </button>
-            <button onclick="MTCarsApp.setQuickCategoryFilter('Sedan')" data-cat="Sedan"
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">
-              🚘 Sedan
-            </button>
-            <button onclick="MTCarsApp.setQuickCategoryFilter('SUV')" data-cat="SUV"
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">
-              🛡️ SUV
-            </button>
-            <button onclick="MTCarsApp.setQuickCategoryFilter('Camionetes')" data-cat="Camionetes"
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">
-              🚜 Camionetes
-            </button>
-            <button onclick="MTCarsApp.setQuickCategoryFilter('Motos')" data-cat="Motos"
-              class="quick-cat-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition">
-              🏍️ Motos
-            </button>
+          <!-- Grid 2x2 de Autoridade & Confiança -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+            <div class="hero-stat-card rounded-2xl p-4 sm:p-5 border border-white/15 backdrop-blur-md space-y-1.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                <i data-lucide="map-pinned" class="w-5 h-5"></i>
+              </div>
+              <strong class="block text-xl sm:text-2xl font-black text-white font-editorial">142 Cidades</strong>
+              <span class="block text-xs text-blue-100 leading-snug">Cobertura em todo o Estado de Mato Grosso</span>
+            </div>
+
+            <div class="hero-stat-card rounded-2xl p-4 sm:p-5 border border-white/15 backdrop-blur-md space-y-1.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <strong class="block text-xl sm:text-2xl font-black text-white font-editorial">Lojas Reais</strong>
+              <span class="block text-xs text-blue-100 leading-snug">Garagens verificadas com histórico de procedência</span>
+            </div>
+
+            <div class="hero-stat-card rounded-2xl p-4 sm:p-5 border border-white/15 backdrop-blur-md space-y-1.5">
+              <div class="w-9 h-9 rounded-xl bg-blue-400/20 border border-blue-300/40 flex items-center justify-center text-blue-200">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+              </div>
+              <strong class="block text-xl sm:text-2xl font-black text-white font-editorial">Visita VIP</strong>
+              <span class="block text-xs text-blue-100 leading-snug">Protocolo exclusivo e carro separado pra você</span>
+            </div>
+
+            <div class="hero-stat-card rounded-2xl p-4 sm:p-5 border border-white/15 backdrop-blur-md space-y-1.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                <i data-lucide="handshake" class="w-5 h-5"></i>
+              </div>
+              <strong class="block text-xl sm:text-2xl font-black text-white font-editorial">Negócio Direto</strong>
+              <span class="block text-xs text-blue-100 leading-snug">Financiamento, carta e troca resolvidos na loja</span>
+            </div>
           </div>
         </div>
 
-        <!-- Barra Única de Busca Prática + Gaveta de Filtros Recolhível -->
-        <div class="glass-panel rounded-2xl p-3.5 border border-zinc-800 shadow-lg">
-          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+        <!-- Dock Flutuante de Busca Avançada -->
+        <div class="glass-panel search-dock-elevated p-4 sm:p-5 border border-zinc-800">
+          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-3">
             <!-- Campo Busca Rápida -->
             <div class="flex-1 relative flex items-center">
               <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 pointer-events-none"></i>
               <input id="filter-search-input" type="text" oninput="MTCarsApp.applyPublicFilters()"
-                placeholder="Buscar marca, modelo ou código (Ex: Hilux, S10, Jetta, Compass)..."
-                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white outline-none" />
+                placeholder="Busque por marca, modelo, loja ou código (Ex: Onix, Hilux, Centro Oeste)..."
+                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-white outline-none" />
             </div>
 
             <!-- Seletor Cidade MT -->
             <div class="md:w-56">
               <select id="filter-city-select" onchange="MTCarsApp.applyPublicFilters()"
-                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
-                <option value="">📍 Todas as Cidades do MT</option>
+                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl px-3 py-3 text-xs sm:text-sm text-white outline-none">
+                <option value="">Todas as Cidades do MT</option>
               </select>
             </div>
 
             <!-- Seletor Faixa de Preço -->
             <div class="md:w-48">
               <select id="filter-price-select" onchange="MTCarsApp.applyPublicFilters()"
-                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
-                <option value="">💰 Qualquer Valor</option>
+                class="w-full bg-zinc-950 border border-zinc-800 focus:border-blue-500 rounded-xl px-3 py-3 text-xs sm:text-sm text-white outline-none">
+                <option value="">Qualquer Valor</option>
                 <option value="up_to_50">Até R$ 50 mil</option>
                 <option value="50_to_100">R$ 50k a R$ 100k</option>
                 <option value="100_to_180">R$ 100k a R$ 180k</option>
@@ -208,15 +266,15 @@
 
             <!-- Botão Gaveta de Mais Filtros -->
             <button type="button" onclick="document.getElementById('extra-filters-drawer').classList.toggle('hidden')"
-              class="px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-200 flex items-center justify-center gap-1.5 transition shrink-0">
+              class="btn-more-filters px-4 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-200 flex items-center justify-center gap-2 transition shrink-0">
               <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
               <span>Mais Filtros</span>
             </button>
           </div>
 
-          <!-- Gaveta Recolhível de Filtros Extras (Sem poluir a tela inicial!) -->
+          <!-- Gaveta Recolhível de Filtros Extras -->
           <div id="extra-filters-drawer"
-            class="hidden grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 mt-3 border-t border-zinc-800/80">
+            class="hidden grid grid-cols-1 sm:grid-cols-4 gap-3 pt-4 mt-4 border-t border-zinc-800/80">
             <div>
               <label class="text-[10px] font-bold uppercase text-zinc-400 block mb-1">Categoria</label>
               <select id="filter-category-select" onchange="MTCarsApp.applyPublicFilters()"
@@ -253,8 +311,8 @@
               <label class="text-[10px] font-bold uppercase text-zinc-400 block mb-1">Ordenação</label>
               <select id="filter-sort-select" onchange="MTCarsApp.applyPublicFilters()"
                 class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                <option value="featured">Destaques MT Cars</option>
-                <option value="fipe_discount">🔥 Maior Desconto FIPE</option>
+                <option value="featured">Destaques MT Car</option>
+                <option value="fipe_discount">Maior Desconto FIPE</option>
                 <option value="price_asc">Menor Preço</option>
                 <option value="price_desc">Maior Preço</option>
                 <option value="year_desc">Mais Novos</option>
@@ -262,48 +320,48 @@
             </div>
           </div>
 
-          <!-- Linha discreta de contagem + Barra de Marcas Clicáveis (Estilo Portal Completo) -->
-          <div class="pt-3 mt-3 border-t border-zinc-800/60 space-y-2.5">
+          <!-- Barra de Marcas Clicáveis + Contagem -->
+          <div class="pt-4 mt-4 border-t border-zinc-800/60 space-y-3">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-extrabold uppercase text-zinc-400 mr-1">🏷️ Marcas:</span>
+              <span class="text-[11px] font-extrabold uppercase text-zinc-400 mr-1">Navegue por Marca:</span>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('')" data-brand=""
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 border border-amber-400 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-zinc-950 border border-amber-400 transition">
                 Todas
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Chevrolet')" data-brand="Chevrolet"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Chevrolet
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Toyota')" data-brand="Toyota"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Toyota
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Volkswagen')" data-brand="Volkswagen"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Volkswagen
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Fiat')" data-brand="Fiat"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Fiat
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Jeep')" data-brand="Jeep"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Jeep
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Ford')" data-brand="Ford"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Ford
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Honda')" data-brand="Honda"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Honda
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Hyundai')" data-brand="Hyundai"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Hyundai
               </button>
               <button type="button" onclick="MTCarsApp.setQuickBrandFilter('Yamaha')" data-brand="Yamaha"
-                class="quick-brand-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-amber-500 transition">
+                class="quick-brand-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500 transition">
                 Yamaha
               </button>
             </div>
@@ -311,7 +369,7 @@
             <div class="flex items-center justify-between text-xs pt-1">
               <div id="public-results-count" class="text-zinc-400">Carregando estoque estadual...</div>
               <button onclick="MTCarsApp.clearPublicFilters()"
-                class="text-zinc-400 hover:text-blue-400 text-[11px] font-semibold">
+                class="text-zinc-400 hover:text-blue-400 text-[11px] font-bold underline underline-offset-2">
                 Limpar filtros
               </button>
             </div>
@@ -320,53 +378,269 @@
       </div>
     </section>
 
-    <!-- Grid Principal de Veículos -->
-    <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
-      <!-- Banner Oficial de Facilidades de Pagamento MT CAR -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 border-2 border-blue-500/30 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl font-black shrink-0">
-            🤝
+    <!-- CORPO PRINCIPAL DO PORTAL -->
+    <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-16">
+
+      <!-- 1. FAIXA DE MODALIDADES DE NEGOCIAÇÃO DIRETA NA LOJA -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel rounded-2xl p-5 border border-zinc-800 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-black uppercase text-amber-400 tracking-wider">Modalidades Oficiais MT Car</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">142 Cidades de MT</span>
+            <h3 class="text-sm font-extrabold text-white">À Vista na Loja</h3>
+            <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">TED ou PIX direto com o lojista verificado no ato da transferência.</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-5 border border-zinc-800 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+            <i data-lucide="landmark" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Financiamento até 60x</h3>
+            <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">Aprovação e alienação feitas direto pela loja nos principais bancos.</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-5 border border-zinc-800 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <i data-lucide="file-badge" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Cartas Contempladas</h3>
+            <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">Aceitamos sua cota contemplada ou apresentamos cotas disponíveis.</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-5 border border-zinc-800 flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Troca sob Avaliação</h3>
+            <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">Leve seu carro ou moto usada até a loja agendada para avaliação justa.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ESTOQUE ESTADUAL DE VEÍCULOS -->
+      <section id="estoque-section" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-800 pb-4">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-widest text-blue-400 block mb-1">
+              Estoque Real Atualizado em Todo o MT
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Veículos Selecionados nas Lojas Parceiras
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Cada veículo exibe a loja responsável, transparência de preço e opção de visita VIP agendada.
+            </p>
+          </div>
+          <button onclick="MTCarsApp.openLeadGateModal('Consultar Financiamento, Cartas Contempladas ou Troca')"
+            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs transition shadow flex items-center gap-2 shrink-0 self-start sm:self-auto">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Falar com Consultor VIP</span>
+          </button>
+        </div>
+
+        <div id="public-vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </section>
+
+      <!-- 3. VITRINE INSTITUCIONAL DAS LOJAS PARCEIRAS VERIFICADAS -->
+      <section id="lojas-parceiras-section" class="space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-zinc-800 pb-4">
+          <div class="max-w-2xl">
+            <span class="text-[11px] font-black uppercase tracking-widest text-emerald-400 block mb-1">
+              Confiança e Procedência Comprovada
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              Lojas Parceiras Credenciadas em Mato Grosso
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Conheça as garagens e revendas oficiais que anunciam na rede MT Car. Você sabe exatamente de qual loja está comprando antes mesmo de agendar sua visita.
+            </p>
+          </div>
+          <button onclick="MTCarsApp.openLojistaPortal()"
+            class="px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-xs transition shadow flex items-center gap-2 shrink-0 self-start md:self-auto">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span>Acessar Portal do Lojista</span>
+          </button>
+        </div>
+
+        <div id="public-partner-stores-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- 4. COMO FUNCIONA A PONTE MT CAR EM 3 PASSOS -->
+      <section id="como-funciona-section" class="space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2">
+          <span class="text-[11px] font-black uppercase tracking-widest text-amber-400 block">
+            Transparência de Ponta a Ponta
+          </span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Como a MT Car Conecta Você ao Carro Certo
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-400">
+            Sem intermediários escondidos: unimos a facilidade da busca digital com a segurança do fechamento direto dentro da loja parceira.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-panel step-card-premium rounded-3xl p-6 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-blue-700/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <i data-lucide="search-check" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-3xl font-black text-zinc-500/30">01</span>
             </div>
-            <h3 class="text-base sm:text-lg font-black text-white">
-              À Vista • Financiamento Bancário • Cartas de Crédito Contempladas (Aceitamos & Vendemos) • Troca c/ Avaliação
-            </h3>
-            <p class="text-xs text-zinc-400">
-              Pegamos seu usado na troca, aprovamos financiamentos de até 60x e faturamos consórcios de qualquer administradora com agilidade!
+            <h3 class="text-base font-extrabold text-white">Escolha com Transparência</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Navegue pelos carros reais de todo o MT, veja as fotos em tela cheia com super zoom, compare com a FIPE e leia a apresentação oficial de cada loja parceira.
+            </p>
+          </div>
+
+          <div class="glass-panel step-card-premium rounded-3xl p-6 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <i data-lucide="calendar-check" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-3xl font-black text-zinc-500/30">02</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white">Agende Sua Visita VIP</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Escolha o dia e horário e gere seu Protocolo VIP gratuito. Nossa equipe confirma diretamente com o gerente da loja para deixar o veículo separado esperando por você.
+            </p>
+          </div>
+
+          <div class="glass-panel step-card-premium rounded-3xl p-6 border border-zinc-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-3xl font-black text-zinc-500/30">03</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white">Feche Direto com o Lojista</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Na loja você faz o test-drive, avalia seu usado na troca e escolhe pagar à vista, financiar com os bancos da loja ou faturar sua carta de crédito contemplada.
             </p>
           </div>
         </div>
+      </section>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="MTCarsApp.openLeadGateModal('Consultar Financiamento, Cartas Contempladas ou Troca')"
-            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs transition shadow flex items-center gap-1.5">
-            <span>📜 Simular Condições no WhatsApp</span>
-            <span>↗</span>
-          </button>
+      <!-- 5. BANNER INSTITUCIONAL PARA LOJISTAS E GARAGENS -->
+      <section id="para-lojistas-section" class="section-dark-band rounded-3xl p-7 sm:p-11 border-2 border-amber-500/40 shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider">
+              Para Lojistas e Garagens de Mato Grosso
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-4xl font-extrabold text-white leading-tight">
+              Coloque seu estoque na vitrine estadual MT Car e receba compradores agendados.
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              Nossa equipe de cooperados e nosso sistema de divulgação trabalham para levar clientes qualificados até a porta da sua loja — você mantém 100% do controle do seu financiamento, alienação e fechamento.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs text-zinc-200">
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>Login e painel exclusivos para sua loja</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>Cooperados vão à loja fotografar seu estoque</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>Clientes chegam com Protocolo VIP agendado</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>Financiamento e contrato direto no seu caixa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <button onclick="MTCarsApp.openLojistaPortal()"
+              class="w-full py-4 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-sm shadow-xl flex items-center justify-center gap-2 transition">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Já Sou Parceiro — Entrar na Área do Lojista</span>
+            </button>
+            <button onclick="MTCarsApp.openLeadGateModal('Quero Credenciar Minha Loja na Rede MT Car')"
+              class="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs shadow flex items-center justify-center gap-2 transition">
+              <i data-lucide="building-2" class="w-4 h-4"></i>
+              <span>Quero Credenciar Minha Loja na MT Car</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RODAPÉ INSTITUCIONAL DE ALTO PADRÃO -->
+    <footer class="section-dark-band border-t-4 border-amber-500 py-12 px-4 text-xs text-zinc-300 mt-8">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/15">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="mt-flag-badge" title="Bandeira Oficial de Mato Grosso">
+              <svg viewBox="0 0 60 42" class="w-full h-full">
+                <rect width="60" height="42" fill="#0038A8" />
+                <polygon points="30,4 55,21 30,38 5,21" fill="#FFFFFF" />
+                <circle cx="30" cy="21" r="10.5" fill="#008040" />
+                <polygon points="30,12.5 32.3,17.8 38,18.3 33.7,22 35,27.6 30,24.6 25,27.6 26.3,22 22,18.3 27.7,17.8" fill="#F59E0B" />
+              </svg>
+            </div>
+            <span class="font-display text-xl font-black text-white">MT <span class="text-amber-400">CAR</span></span>
+          </div>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            Plataforma estadual de divulgação automotiva, captação inteligente de leads e agendamento VIP nas melhores lojas parceiras de Mato Grosso.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-extrabold text-white uppercase tracking-wider text-[11px]">Categorias</h4>
+          <ul class="space-y-1.5 text-zinc-300">
+            <li><a href="#estoque-section" onclick="MTCarsApp.setQuickCategoryFilter('Hatch')" class="hover:text-amber-300 transition">Carros Hatch</a></li>
+            <li><a href="#estoque-section" onclick="MTCarsApp.setQuickCategoryFilter('Sedan')" class="hover:text-amber-300 transition">Sedans Executivos</a></li>
+            <li><a href="#estoque-section" onclick="MTCarsApp.setQuickCategoryFilter('SUV')" class="hover:text-amber-300 transition">SUVs Seminovos</a></li>
+            <li><a href="#estoque-section" onclick="MTCarsApp.setQuickCategoryFilter('Camionetes')" class="hover:text-amber-300 transition">Camionetes 4x4 & Agro</a></li>
+            <li><a href="#estoque-section" onclick="MTCarsApp.setQuickCategoryFilter('Motos')" class="hover:text-amber-300 transition">Motos Verificadas</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-extrabold text-white uppercase tracking-wider text-[11px]">Transparência Comercial</h4>
+          <ul class="space-y-1.5 text-zinc-300">
+            <li>Pagamento à Vista direto na loja</li>
+            <li>Financiamento e alienação pelo lojista</li>
+            <li>Aceitamos e vendemos Cartas Contempladas</li>
+            <li>Avaliação presencial de troca na loja</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5">
+          <h4 class="font-extrabold text-white uppercase tracking-wider text-[11px]">Acessos Oficiais</h4>
+          <div class="flex flex-col items-start gap-2">
+            <button onclick="MTCarsApp.openLojistaPortal()" class="text-amber-300 hover:text-amber-200 font-bold transition">
+              → Área Exclusiva do Lojista
+            </button>
+            <button onclick="MTCarsApp.openTrackOrderModal()" class="text-zinc-200 hover:text-white transition">
+              → Rastrear Protocolo VIP
+            </button>
+            <button onclick="MTCarsApp.openLeadGateModal('Receba Ofertas Exclusivas Abaixo da FIPE no WhatsApp')" class="text-zinc-200 hover:text-white transition">
+              → Cadastro VIP WhatsApp
+            </button>
+            <button onclick="MTCarsApp.switchViewMode('admin')" class="text-emerald-300 hover:text-emerald-200 font-bold transition">
+              → Painel Cooperados & Diretoria
+            </button>
+          </div>
         </div>
       </div>
 
-      <div id="public-vehicles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-    </main>
-
-    <!-- Rodapé Vitrine -->
-    <footer class="border-t border-zinc-900 bg-zinc-950 py-8 px-4 text-xs text-zinc-500">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <strong class="text-white font-display">MT CAR</strong> — Portal Estadual de Divulgação, Leads e Agendamentos Automotivos do Mato Grosso.
-          <span class="block text-[11px] text-zinc-600">Negociação final, financiamento e alienação realizados diretamente com as Lojas Parceiras Verificadas.</span>
-        </div>
-        <div class="flex items-center gap-4">
-          <button onclick="MTCarsApp.openLeadGateModal('Receba Ofertas Exclusivas Abaixo da FIPE no WhatsApp')"
-            class="text-zinc-400 hover:text-white">Cadastro VIP WhatsApp</button>
-          <button onclick="MTCarsApp.switchViewMode('admin')" class="text-blue-400 hover:text-blue-300 font-bold">Painel
-            dos 8 Vendedores →</button>
-        </div>
+      <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-zinc-400">
+        <span>© MT CAR — Mato Grosso. Divulgação oficial e agendamentos VIP em Lojas Parceiras Verificadas.</span>
+        <span>Financiamento, alienação e fechamento realizados diretamente pelas lojas credenciadas.</span>
       </div>
     </footer>
   </div>
@@ -1809,7 +2083,7 @@
       </div>
 
       <!-- Botões de 1 Clique para Apresentação ao Vivo -->
-      <div id="demo-dock-body" class="p-3 space-y-2 bg-zinc-950/90">
+      <div id="demo-dock-body" class="hidden p-3 space-y-2 bg-zinc-950/90">
         <button onclick="MTCarsApp.openSecondTabAdminRadar()"
           class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs flex items-center justify-between transition shadow">
           <span>🖥️ Abrir 2ª Aba (Radar ao Vivo)</span>
