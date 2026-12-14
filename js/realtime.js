@@ -10,8 +10,8 @@ window.MTCarsRealtime = (function () {
   const CHANNEL_NAME = "mtcars_dual_sync_channel_v1";
   const TAB_INSTANCE_ID = "tab_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
   // Banco de Dados Cloud Global Automático (Funciona 24h no GitHub Pages entre celulares e PCs diferentes!)
-  const CLOUD_VEHICLES_TOPIC = "mtcars_mt51_cloud_vehicles_v3";
-  const CLOUD_STREAM_TOPIC = "mtcars_mt51_cloud_stream_v3";
+  const CLOUD_VEHICLES_TOPIC = "mtcars_mt51_cloud_vehicles_v4";
+  const CLOUD_STREAM_TOPIC = "mtcars_mt51_cloud_stream_v4";
 
   let bc = null;
   let sse = null;
