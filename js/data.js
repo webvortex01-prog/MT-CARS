@@ -18,7 +18,7 @@ window.MTCarsData = (function () {
     CURRENT_STORE: 'mtcars_current_store_v1',
     STATS: 'mtcars_stats_v2',
     CITIES_CACHE: 'mtcars_ibge_cities_v2',
-    PARTNER_STORES: 'mtcars_partner_stores_v3'
+    PARTNER_STORES: 'mtcars_partner_stores_v4'
   };
 
   // Fallback imediato com as principais cidades polo do Mato Grosso
@@ -722,7 +722,7 @@ window.MTCarsData = (function () {
       years: "12 anos de mercado",
       rating: "4.9",
       bio: STORE_PROFILES["Centro Oeste Veículos MT"].bio,
-      loginEmail: "centrooeste@loja.mtcar.com",
+      loginEmail: "loja1",
       password: "123456",
       captadorId: "seller_1",
       captadorName: "Vendedor 01 - Carlos",
@@ -740,7 +740,7 @@ window.MTCarsData = (function () {
       years: "10 anos de mercado",
       rating: "4.9",
       bio: STORE_PROFILES["Betel Automóveis"].bio,
-      loginEmail: "betelautomoveis@loja.mtcar.com",
+      loginEmail: "loja2",
       password: "123456",
       captadorId: "seller_1",
       captadorName: "Vendedor 01 - Carlos",
@@ -758,7 +758,7 @@ window.MTCarsData = (function () {
       years: "11 anos de mercado",
       rating: "4.9",
       bio: STORE_PROFILES["AgroCar Sorriso"].bio,
-      loginEmail: "agrocar@loja.mtcar.com",
+      loginEmail: "loja3",
       password: "123456",
       captadorId: "seller_4",
       captadorName: "Vendedor 04 - Juliana",
@@ -776,7 +776,7 @@ window.MTCarsData = (function () {
       years: "11 anos de mercado",
       rating: "4.8",
       bio: STORE_PROFILES["Leste Veículos Premium"].bio,
-      loginEmail: "lesteveiculos@loja.mtcar.com",
+      loginEmail: "loja4",
       password: "123456",
       captadorId: "seller_6",
       captadorName: "Vendedor 06 - Patrícia",
@@ -794,7 +794,7 @@ window.MTCarsData = (function () {
       years: "9 anos de mercado",
       rating: "4.8",
       bio: STORE_PROFILES["Norte Premium Veículos"].bio,
-      loginEmail: "nortepremium@loja.mtcar.com",
+      loginEmail: "loja5",
       password: "123456",
       captadorId: "seller_2",
       captadorName: "Vendedor 02 - Mariana",

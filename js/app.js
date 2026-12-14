@@ -2404,7 +2404,7 @@ window.MTCarsApp = (function () {
     const pass = (document.getElementById("lojista-login-pass")?.value || "").trim();
 
     // Acesso Admin Master do RD (entra com visão geral de todas as lojas na Área do Lojista!)
-    if ((email === "admin@mtcar.com" || email === "rd@mtcar.com") && pass === "mtcar2026") {
+    if ((email === "admin" || email === "admin@mtcar.com" || email === "rd@mtcar.com") && pass === "mtcar2026") {
       loginAsAdminMasterStore();
       return;
     }
@@ -2414,7 +2414,7 @@ window.MTCarsApp = (function () {
     );
 
     if (!found) {
-      showToast("❌ Login ou senha incorretos! Admin: admin@mtcar.com / mtcar2026", "amber");
+      showToast("❌ Login ou senha incorretos! Ex: loja1 / 123456 (ou Admin: admin / mtcar2026)", "amber");
       return;
     }
 
