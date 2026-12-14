@@ -2268,6 +2268,10 @@ window.MTCarsApp = (function () {
   function openLojistaPortal() {
     loadStateFromStorage();
     if (state.currentStore) {
+      if (state.currentStore.isAdminMaster) {
+        renderLojistaDashboard();
+        return;
+      }
       const freshStore = (state.partnerStores || []).find((s) => s.id === state.currentStore.id);
       if (freshStore) {
         state.currentStore = freshStore;
@@ -2316,12 +2320,34 @@ window.MTCarsApp = (function () {
     const email = (document.getElementById("lojista-login-email")?.value || "").trim().toLowerCase();
     const pass = (document.getElementById("lojista-login-pass")?.value || "").trim();
 
+    // Acesso Admin Master do RD (entra com visão geral de todas as lojas na Área do Lojista!)
+    if ((email === "admin@mtcar.com" || email === "rd@mtcar.com") && pass === "mtcar2026") {
+      const adminStoreSession = {
+        id: "admin_master_store",
+        isAdminMaster: true,
+        name: "Admin Master MT Car (Todas as Lojas)",
+        owner: "RD (Diretor Geral)",
+        whatsapp: "(65) 99999-0000",
+        city: "Cuiabá",
+        region: "Gestão Estadual • 142 Cidades de MT",
+        bio: "Conta Administrativa Master com controle total de todas as lojas credenciadas, veículos e agendamentos VIP da rede MT Car.",
+        loginEmail: "admin@mtcar.com",
+        captadorName: "Diretoria Geral - RD"
+      };
+      state.currentStore = adminStoreSession;
+      localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(adminStoreSession));
+      closeLojistaLoginModal();
+      renderLojistaDashboard();
+      showToast("👑 Bem-vindo, RD! Acesso Admin Master liberado na Área dos Lojistas!", "emerald");
+      return;
+    }
+
     const found = (state.partnerStores || []).find(
       (s) => s.loginEmail.toLowerCase() === email && String(s.password) === pass
     );
 
     if (!found) {
-      showToast("❌ Login ou senha da loja incorretos! Solicite seu acesso ao Cooperado MT Car.", "amber");
+      showToast("❌ Login ou senha incorretos! Admin: admin@mtcar.com / mtcar2026", "amber");
       return;
     }
 
@@ -2367,12 +2393,16 @@ window.MTCarsApp = (function () {
     const content = document.getElementById("lojista-dashboard-content");
     if (!modal || !content) return;
 
-    const myVehicles = (state.vehicles || []).filter(
-      (v) => (v.garageName || "").toLowerCase() === st.name.toLowerCase()
-    );
-    const myAppointments = (state.appointments || []).filter(
-      (a) => (a.garageName || "").toLowerCase() === st.name.toLowerCase()
-    );
+    const myVehicles = st.isAdminMaster
+      ? (state.vehicles || [])
+      : (state.vehicles || []).filter(
+          (v) => (v.garageName || "").toLowerCase() === st.name.toLowerCase()
+        );
+    const myAppointments = st.isAdminMaster
+      ? (state.appointments || [])
+      : (state.appointments || []).filter(
+          (a) => (a.garageName || "").toLowerCase() === st.name.toLowerCase()
+        );
 
     content.innerHTML = `
       <div class="space-y-5">

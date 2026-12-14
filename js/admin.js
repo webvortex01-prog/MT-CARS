@@ -76,11 +76,20 @@ window.MTCarsAdmin = (function () {
     const pass = (document.getElementById("login-pass-input")?.value || "").trim();
 
     App.loadStateFromStorage();
+    const isAdminMasterLogin =
+      (email === "admin@mtcar.com" || email === "rd@mtcar.com" || email === "diretor@mtcars.com") &&
+      (pass === "mtcar2026" || pass === "123456");
+
+    if (isAdminMasterLogin) {
+      quickLoginAs(Data.DIRECTOR_ACCOUNT.id);
+      return;
+    }
+
     const allAccounts = [...App.state.sellers, Data.DIRECTOR_ACCOUNT];
     const matched = allAccounts.find((a) => a.email.toLowerCase() === email && (a.password === pass || pass === "123456"));
 
     if (!matched) {
-      App.showToast("⚠️ Credenciais inválidas. Use vendedor1@mtcars.com até vendedor8@mtcars.com (Senha: 123456).", "red");
+      App.showToast("⚠️ Login ou senha incorretos. Admin: admin@mtcar.com / mtcar2026", "amber");
       return;
     }
     quickLoginAs(matched.id);

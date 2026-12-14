@@ -206,10 +206,10 @@ window.MTCarsData = (function () {
   const DIRECTOR_ACCOUNT = {
     id: "director_master",
     code: "Diretor Geral",
-    name: "RD (Diretoria MT Cars)",
+    name: "RD (Admin Master MT Car)",
     fullTitle: "Diretor Geral - RD",
-    email: "diretor@mtcars.com",
-    password: "123456",
+    email: "admin@mtcar.com",
+    password: "mtcar2026",
     whatsapp: "(65) 99999-0000",
     city: "Cuiabá",
     status: "online",
