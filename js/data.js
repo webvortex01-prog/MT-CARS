@@ -683,21 +683,29 @@ window.MTCarsData = (function () {
       const found = savedStores.find((s) => s.name.toLowerCase() === fallbackName.toLowerCase());
       if (found) {
         return {
+          id: found.id,
           name: found.name,
           bio: found.bio || vehicle?.garageBio || `Loja parceira verificada MT Car em ${found.city || city} - MT.`,
           years: found.years || "Parceira Verificada MT Car",
           rating: found.rating || "4.9",
-          region: found.region || `${found.city || city} - MT`
+          region: found.region || `${found.city || city} - MT`,
+          coverImage: found.coverImage || "",
+          logoImage: found.logoImage || "",
+          storePhotos: Array.isArray(found.storePhotos) ? found.storePhotos : []
         };
       }
     } catch (_) {}
     const base = STORE_PROFILES[fallbackName] || {};
     return {
+      id: "",
       name: fallbackName,
       bio: vehicle?.garageBio || base.bio || `Loja parceira verificada pela MT Car em ${city} - MT. Estoque selecionado com procedência, financiamento, alienação e fechamento realizados diretamente com a loja.`,
       years: vehicle?.garageYears || base.years || "Parceira Verificada MT Car",
       rating: vehicle?.garageRating || base.rating || "4.9",
-      region: vehicle?.garageRegion || base.region || `${city} - MT`
+      region: vehicle?.garageRegion || base.region || `${city} - MT`,
+      coverImage: "",
+      logoImage: "",
+      storePhotos: []
     };
   }
 

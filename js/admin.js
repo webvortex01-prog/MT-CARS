@@ -2509,60 +2509,99 @@ window.MTCarsAdmin = (function () {
                  </button>
                </div>`
             : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                ${visibleStores.map((st) => `
-                  <div class="glass-panel rounded-2xl p-5 border border-zinc-800 hover:border-amber-500/60 transition flex flex-col justify-between space-y-4">
-                    <div class="space-y-3">
-                      <div class="flex items-start justify-between gap-2">
-                        <div>
-                          <span class="text-[11px] font-bold text-amber-400 uppercase">📍 ${st.city} - MT</span>
-                          <h4 class="text-lg font-black text-white">${st.name}</h4>
-                          <span class="text-[10px] text-zinc-400">Captada por: <strong class="text-zinc-200">${st.captadorName || "Equipe MT Car"}</strong></span>
+                ${visibleStores.map((st) => {
+                  const initials = (st.name || "MT").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+                  const totalPhotos = (st.coverImage ? 1 : 0) + (Array.isArray(st.storePhotos) ? st.storePhotos.length : 0);
+                  const escName = (st.name || "").replace(/'/g, "\\'");
+                  return `
+                  <div class="glass-panel rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 transition flex flex-col justify-between shadow-lg">
+                    <div>
+                      <!-- Banner / Foto de Fachada da Loja -->
+                      <div class="relative h-28 w-full overflow-hidden section-dark-band ${
+                        st.coverImage ? "bg-slate-950" : "bg-gradient-to-br from-[#041536] via-[#0038A8] to-[#047857]"
+                      }">
+                        ${
+                          st.coverImage
+                            ? `<img src="${st.coverImage}" alt="Fachada ${st.name}" class="w-full h-full object-cover cursor-pointer" onclick="MTCarsApp.openStorePhotoLightbox('${escName}', 0)" />
+                               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent pointer-events-none"></div>`
+                            : `<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 25%, #f59e0b 0, transparent 45%), radial-gradient(circle at 85% 75%, #10b981 0, transparent 45%);"></div>`
+                        }
+                        <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                          <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase shadow">
+                            📍 ${st.city} - MT
+                          </span>
+                          <div class="flex items-center gap-1.5">
+                            ${totalPhotos > 0 ? `<span class="px-2 py-0.5 rounded-full bg-black/75 text-white keep-white-text text-[10px] font-bold">📸 ${totalPhotos}</span>` : ""}
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black">
+                              ${st.vehicles.length} ${st.vehicles.length === 1 ? "carro" : "carros"}
+                            </span>
+                          </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-extrabold shrink-0">
-                          ${st.vehicles.length} ${st.vehicles.length === 1 ? "carro" : "carros"}
-                        </span>
                       </div>
 
-                      <!-- Credenciais de Acesso Exclusivo do Lojista -->
-                      <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/40 space-y-1 text-xs">
-                        <span class="text-[10px] font-black uppercase text-amber-400 block">🔑 Acesso Exclusivo do Lojista</span>
-                        <div class="text-zinc-300">📧 Login: <strong class="text-white font-mono">${st.loginEmail}</strong></div>
-                        <div class="text-zinc-300">🔐 Senha: <strong class="text-emerald-400 font-mono">${st.password}</strong></div>
+                      <div class="p-5 pt-0 space-y-3">
+                        <div class="flex items-end gap-3 -mt-6 relative z-10">
+                          ${
+                            st.logoImage
+                              ? `<img src="${st.logoImage}" alt="Logo ${st.name}" class="w-12 h-12 rounded-2xl object-cover border-2 border-white bg-white shadow-lg shrink-0" />`
+                              : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 border-2 border-white flex items-center justify-center text-white keep-white-text font-black text-sm shadow-lg shrink-0">
+                                   ${initials}
+                                 </div>`
+                          }
+                          <div class="min-w-0 pb-0.5">
+                            <h4 class="text-base font-black text-white truncate">${st.name}</h4>
+                            <span class="text-[10px] text-zinc-400 block truncate">Captada por: <strong class="text-zinc-200">${st.captadorName || "Equipe MT Car"}</strong></span>
+                          </div>
+                        </div>
+
+                        <!-- Credenciais de Acesso Exclusivo do Lojista -->
+                        <div class="p-3 rounded-xl bg-blue-950/40 border border-blue-500/40 space-y-1 text-xs">
+                          <span class="text-[10px] font-black uppercase text-amber-400 block">🔑 Acesso Exclusivo do Lojista</span>
+                          <div class="text-zinc-300 truncate">📧 Login: <strong class="text-white font-mono">${st.loginEmail}</strong></div>
+                          <div class="text-zinc-300">🔐 Senha: <strong class="text-emerald-400 font-mono">${st.password}</strong></div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1 text-xs">
+                          <div class="text-zinc-400">👤 Responsável: <strong class="text-white">${st.owner}</strong></div>
+                          <div class="text-zinc-400">📱 WhatsApp: <strong class="text-emerald-400 font-mono">${st.whatsapp}</strong></div>
+                          ${st.cnpj ? `<div class="text-zinc-400">🧾 CNPJ: <span class="text-zinc-200 font-mono">${st.cnpj}</span></div>` : ""}
+                        </div>
+
+                        <p class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
+                          📝 ${st.bio || "Loja parceira verificada MT Car."}
+                        </p>
+
+                        <!-- Lista rápida dos veículos desta loja -->
+                        ${
+                          st.vehicles.length > 0
+                            ? `<div class="space-y-1">
+                                 <span class="text-[10px] font-bold uppercase text-zinc-400 block">Veículos Anunciados (${st.vehicles.length}):</span>
+                                 ${st.vehicles.slice(0, 3).map((sv) => `
+                                   <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs flex items-center justify-between gap-2">
+                                     <span class="truncate font-semibold text-white">${sv.ref} • ${sv.title}</span>
+                                     <span class="text-emerald-400 font-bold shrink-0">${App.formatBRL(sv.priceSale)}</span>
+                                   </div>
+                                 `).join("")}
+                               </div>`
+                            : `<div class="text-[11px] text-amber-400 font-semibold">✨ Pronta para o lojista entrar com o login dele e anunciar carros!</div>`
+                        }
                       </div>
-
-                      <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-1 text-xs">
-                        <div class="text-zinc-400">👤 Responsável: <strong class="text-white">${st.owner}</strong></div>
-                        <div class="text-zinc-400">📱 WhatsApp: <strong class="text-emerald-400 font-mono">${st.whatsapp}</strong></div>
-                        ${st.cnpj ? `<div class="text-zinc-400">🧾 CNPJ: <span class="text-zinc-200 font-mono">${st.cnpj}</span></div>` : ""}
-                      </div>
-
-                      <p class="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
-                        📝 ${st.bio || "Loja parceira verificada MT Car."}
-                      </p>
-
-                      <!-- Lista rápida dos veículos desta loja -->
-                      ${
-                        st.vehicles.length > 0
-                          ? `<div class="space-y-1">
-                               <span class="text-[10px] font-bold uppercase text-zinc-400 block">Veículos Anunciados (${st.vehicles.length}):</span>
-                               ${st.vehicles.slice(0, 3).map((sv) => `
-                                 <div class="px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-800 text-xs flex items-center justify-between gap-2">
-                                   <span class="truncate font-semibold text-white">${sv.ref} • ${sv.title}</span>
-                                   <span class="text-emerald-400 font-bold shrink-0">${App.formatBRL(sv.priceSale)}</span>
-                                 </div>
-                               `).join("")}
-                             </div>`
-                          : `<div class="text-[11px] text-amber-400 font-semibold">✨ Pronta para o lojista entrar com o login dele e anunciar carros!</div>`
-                      }
                     </div>
 
-                    <div class="space-y-2 pt-2 border-t border-zinc-800">
+                    <div class="p-4 pt-2.5 space-y-2 border-t border-zinc-800">
+                      <button
+                        type="button"
+                        onclick="MTCarsApp.openEditStoreModal('${st.id}')"
+                        class="w-full py-2.5 px-3 rounded-xl btn-premium-gold font-black text-xs text-center transition shadow"
+                      >
+                        ✏️ Editar Textos, Dados & Fotos da Loja
+                      </button>
                       <button
                         type="button"
                         onclick="MTCarsAdmin.sendStoreCredentialsWhatsApp('${st.id}')"
-                        class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs text-center transition shadow"
+                        class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs text-center transition shadow"
                       >
-                        📲 Enviar Login & Senha p/ Lojista no WhatsApp
+                        📲 Enviar Login & Senha no WhatsApp
                       </button>
                       <div class="grid grid-cols-2 gap-2">
                         <button
@@ -2574,7 +2613,7 @@ window.MTCarsAdmin = (function () {
                         </button>
                         <button
                           type="button"
-                          onclick="document.getElementById('admin-stock-garage-filter').value='${st.name}'; MTCarsAdmin.switchAdminTab('stock');"
+                          onclick="document.getElementById('admin-stock-garage-filter').value='${escName}'; MTCarsAdmin.switchAdminTab('stock');"
                           class="py-2 px-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs transition"
                         >
                           Ver Estoque
@@ -2582,7 +2621,8 @@ window.MTCarsAdmin = (function () {
                       </div>
                     </div>
                   </div>
-                `).join("")}
+                `;
+                }).join("")}
               </div>`
         }
       </div>
@@ -2615,7 +2655,7 @@ window.MTCarsAdmin = (function () {
     }
   }
 
-  function submitNewStoreForm(e) {
+  async function submitNewStoreForm(e) {
     if (e) e.preventDefault();
     App.loadStateFromStorage();
 
@@ -2637,6 +2677,17 @@ window.MTCarsAdmin = (function () {
       return;
     }
 
+    let coverImage = "";
+    const coverInput = document.getElementById("new-store-cover-file");
+    if (coverInput?.files && coverInput.files[0]) {
+      try {
+        coverImage = await App.compressImageFileToDataUrl(coverInput.files[0], 1100, 0.8);
+      } catch (err) {
+        coverImage = "";
+      }
+      coverInput.value = "";
+    }
+
     const currentSeller = App.state.currentSeller || App.state.sellers[0];
 
     const newStore = {
@@ -2650,6 +2701,9 @@ window.MTCarsAdmin = (function () {
       years,
       rating: "5.0",
       bio,
+      coverImage,
+      logoImage: "",
+      storePhotos: [],
       loginEmail,
       password,
       captadorId: currentSeller.id,
@@ -2664,6 +2718,11 @@ window.MTCarsAdmin = (function () {
 
     closeNewStoreModal();
     renderStoresTab();
+    App.renderPublicPartnerStores();
+    const lojistaModal = document.getElementById("lojista-dashboard-modal");
+    if (lojistaModal && !lojistaModal.classList.contains("hidden")) {
+      App.renderLojistaDashboard();
+    }
     App.showToast(`🎉 Loja "${name}" cadastrada! Login: ${loginEmail} | Senha: ${password}`, "emerald");
 
     // Já oferece envio imediato das credenciais no WhatsApp do lojista

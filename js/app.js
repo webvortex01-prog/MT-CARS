@@ -32,6 +32,14 @@ window.MTCarsApp = (function () {
     cardSlideIndexes: {},
     heroPhotoIndex: 0,
     scrollyStep: 0,
+    lojistaDashTab: "stores",
+    lojistaSearch: "",
+    wasAdminMasterSession: false,
+    editingStoreMedia: {
+      coverImage: "",
+      logoImage: "",
+      storePhotos: []
+    },
     filters: {
       search: "",
       city: "",
@@ -928,12 +936,16 @@ window.MTCarsApp = (function () {
       const key = (st.name || "").trim().toLowerCase();
       if (!key) return;
       storesMap[key] = {
+        id: st.id || "",
         name: st.name,
         city: st.city || "Cuiabá",
         region: st.region || `${st.city || "Cuiabá"} - MT`,
         years: st.years || "Parceira Verificada MT Car",
         rating: st.rating || "4.9",
         bio: st.bio || `Loja parceira verificada MT Car em ${st.city || "MT"}. Financiamento, alienação e fechamento direto na loja.`,
+        coverImage: st.coverImage || "",
+        logoImage: st.logoImage || "",
+        storePhotos: Array.isArray(st.storePhotos) ? st.storePhotos : [],
         activeCount: 0
       };
     });
@@ -944,12 +956,16 @@ window.MTCarsApp = (function () {
       const profile = window.MTCarsData.getStoreProfile(v);
       if (!storesMap[key]) {
         storesMap[key] = {
+          id: profile.id || "",
           name: profile.name,
           city: v.city || "Cuiabá",
           region: profile.region,
           years: profile.years,
           rating: profile.rating,
           bio: profile.bio,
+          coverImage: profile.coverImage || "",
+          logoImage: profile.logoImage || "",
+          storePhotos: Array.isArray(profile.storePhotos) ? profile.storePhotos : [],
           activeCount: 0
         };
       }
@@ -960,41 +976,72 @@ window.MTCarsApp = (function () {
     grid.innerHTML = list.map((st) => {
       const initials = st.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "MT";
       const escapedName = st.name.replace(/'/g, "\\'");
+      const totalStoreImgs = (st.coverImage ? 1 : 0) + (st.storePhotos ? st.storePhotos.length : 0);
       return `
-        <div class="glass-panel store-trust-card rounded-2xl p-5 border border-zinc-800 flex flex-col justify-between space-y-4">
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text font-black text-sm shrink-0 shadow">
-                  ${initials}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold inline-flex items-center gap-1">
-                      <i data-lucide="shield-check" class="w-3 h-3"></i> Verificada
-                    </span>
-                    <span class="text-[11px] font-extrabold text-amber-400">★ ${st.rating}</span>
-                  </div>
-                  <h3 class="font-editorial text-base font-extrabold text-white truncate mt-0.5">${st.name}</h3>
+        <div class="glass-panel store-trust-card rounded-2xl overflow-hidden border border-zinc-800 flex flex-col justify-between">
+          <div>
+            <!-- Capa / Fachada da Loja Parceira -->
+            <div class="relative h-32 w-full overflow-hidden section-dark-band ${
+              st.coverImage
+                ? "bg-slate-950"
+                : "bg-gradient-to-br from-[#041536] via-[#0038A8] to-[#047857]"
+            }">
+              ${
+                st.coverImage
+                  ? `<img src="${st.coverImage}" alt="Fachada ${st.name}" class="w-full h-full object-cover cursor-pointer transition-transform duration-500 hover:scale-105" onclick="MTCarsApp.openStorePhotoLightbox('${escapedName}', 0)" />
+                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent pointer-events-none"></div>`
+                  : `<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 25%, #f59e0b 0, transparent 45%), radial-gradient(circle at 85% 75%, #10b981 0, transparent 45%);"></div>
+                     <div class="absolute inset-0 flex items-center justify-end pr-5 opacity-15 pointer-events-none">
+                       <i data-lucide="building-2" class="w-20 h-20 text-white"></i>
+                     </div>`
+              }
+              <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/90 text-zinc-950 text-[10px] font-black inline-flex items-center gap-1 shadow">
+                  <i data-lucide="shield-check" class="w-3 h-3"></i> Verificada MT
+                </span>
+                <div class="flex items-center gap-1.5">
+                  ${
+                    totalStoreImgs > 0
+                      ? `<button type="button" onclick="MTCarsApp.openStorePhotoLightbox('${escapedName}', 0)" class="px-2 py-0.5 rounded-full bg-black/70 hover:bg-black text-white keep-white-text text-[10px] font-bold border border-white/20 transition">
+                           📸 ${totalStoreImgs} ${totalStoreImgs === 1 ? "foto" : "fotos"}
+                         </button>`
+                      : ""
+                  }
+                  <span class="px-2 py-0.5 rounded-full bg-black/70 text-amber-300 text-[10px] font-black border border-amber-400/30">★ ${st.rating}</span>
                 </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-400">
-              <span class="inline-flex items-center gap-1">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-blue-400"></i> ${st.region}
-              </span>
-              <span class="inline-flex items-center gap-1">
-                <i data-lucide="award" class="w-3.5 h-3.5 text-amber-400"></i> ${st.years}
-              </span>
-            </div>
+            <div class="p-5 pt-0 space-y-3">
+              <div class="flex items-end gap-3 -mt-6 relative z-10">
+                ${
+                  st.logoImage
+                    ? `<img src="${st.logoImage}" alt="Logo ${st.name}" class="w-14 h-14 rounded-2xl object-cover border-2 border-white/80 bg-white shadow-lg shrink-0" />`
+                    : `<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 border-2 border-white/80 flex items-center justify-center text-white keep-white-text font-black text-base shrink-0 shadow-lg">
+                         ${initials}
+                       </div>`
+                }
+                <div class="min-w-0 pb-0.5">
+                  <h3 class="font-editorial text-base font-extrabold text-white truncate">${st.name}</h3>
+                  <span class="text-[11px] text-zinc-400 inline-flex items-center gap-1 truncate">
+                    <i data-lucide="map-pin" class="w-3 h-3 text-blue-400 shrink-0"></i> ${st.region}
+                  </span>
+                </div>
+              </div>
 
-            <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3">
-              ${st.bio}
-            </p>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-400 font-bold">
+                  <i data-lucide="award" class="w-3 h-3"></i> ${st.years}
+                </span>
+              </div>
+
+              <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3">
+                ${st.bio}
+              </p>
+            </div>
           </div>
 
-          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+          <div class="px-5 py-3.5 border-t border-zinc-800/80 flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-emerald-400">
               ${st.activeCount} ${st.activeCount === 1 ? "oferta ativa" : "ofertas ativas"}
             </span>
@@ -1010,6 +1057,7 @@ window.MTCarsApp = (function () {
         </div>
       `;
     }).join("");
+    if (window.lucide) window.lucide.createIcons();
   }
 
   function filterByStoreName(storeName) {
@@ -1208,9 +1256,13 @@ window.MTCarsApp = (function () {
           <div class="glass-panel rounded-2xl p-5 border-2 border-blue-600/50 space-y-3.5">
             <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800 pb-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-lg shrink-0">
-                  🏪
-                </div>
+                ${
+                  storeProfile.logoImage
+                    ? `<img src="${storeProfile.logoImage}" alt="Logo ${storeProfile.name}" class="w-12 h-12 rounded-2xl object-cover border border-zinc-700 bg-white shadow-lg shrink-0" />`
+                    : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-lg shrink-0">
+                         🏪
+                       </div>`
+                }
                 <div>
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[10px] font-black uppercase">
@@ -1234,6 +1286,37 @@ window.MTCarsApp = (function () {
             <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
               ${storeProfile.bio}
             </p>
+
+            ${(() => {
+              const storeImgs = [
+                ...(storeProfile.coverImage ? [storeProfile.coverImage] : []),
+                ...(Array.isArray(storeProfile.storePhotos) ? storeProfile.storePhotos : [])
+              ];
+              if (!storeImgs.length) return "";
+              const escStoreName = (storeProfile.name || "").replace(/'/g, "\\'");
+              return `
+                <div class="space-y-1.5">
+                  <span class="text-[10px] font-black uppercase tracking-wider text-blue-400 block">
+                    📸 Conheça a Estrutura da Loja (${storeImgs.length} ${storeImgs.length === 1 ? "foto" : "fotos"} — clique p/ ampliar)
+                  </span>
+                  <div class="flex gap-2 overflow-x-auto pb-1">
+                    ${storeImgs
+                      .map(
+                        (sImg, sIdx) => `
+                        <button
+                          type="button"
+                          onclick="MTCarsApp.openStorePhotoLightbox('${escStoreName}', ${sIdx})"
+                          class="w-24 h-16 rounded-xl overflow-hidden border border-zinc-700 hover:border-amber-400 transition shrink-0"
+                        >
+                          <img src="${sImg}" alt="Loja ${storeProfile.name} ${sIdx + 1}" class="w-full h-full object-cover" />
+                        </button>
+                      `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `;
+            })()}
 
             <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 flex items-start gap-2">
               <span class="text-sm leading-none">🤝</span>
@@ -2322,23 +2405,7 @@ window.MTCarsApp = (function () {
 
     // Acesso Admin Master do RD (entra com visão geral de todas as lojas na Área do Lojista!)
     if ((email === "admin@mtcar.com" || email === "rd@mtcar.com") && pass === "mtcar2026") {
-      const adminStoreSession = {
-        id: "admin_master_store",
-        isAdminMaster: true,
-        name: "Admin Master MT Car (Todas as Lojas)",
-        owner: "RD (Diretor Geral)",
-        whatsapp: "(65) 99999-0000",
-        city: "Cuiabá",
-        region: "Gestão Estadual • 142 Cidades de MT",
-        bio: "Conta Administrativa Master com controle total de todas as lojas credenciadas, veículos e agendamentos VIP da rede MT Car.",
-        loginEmail: "admin@mtcar.com",
-        captadorName: "Diretoria Geral - RD"
-      };
-      state.currentStore = adminStoreSession;
-      localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(adminStoreSession));
-      closeLojistaLoginModal();
-      renderLojistaDashboard();
-      showToast("👑 Bem-vindo, RD! Acesso Admin Master liberado na Área dos Lojistas!", "emerald");
+      loginAsAdminMasterStore();
       return;
     }
 
@@ -2351,6 +2418,7 @@ window.MTCarsApp = (function () {
       return;
     }
 
+    state.wasAdminMasterSession = false;
     state.currentStore = found;
     localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(found));
     closeLojistaLoginModal();
@@ -2358,19 +2426,45 @@ window.MTCarsApp = (function () {
     showToast(`🏪 Bem-vindo ao Painel Exclusivo da ${found.name}!`, "emerald");
   }
 
+  function loginAsAdminMasterStore() {
+    const adminStoreSession = {
+      id: "admin_master_store",
+      isAdminMaster: true,
+      name: "Admin Master MT Car — Central de Lojistas",
+      owner: "RD (Diretor Geral)",
+      whatsapp: "(65) 99999-0000",
+      city: "Cuiabá",
+      region: "Gestão Estadual • 142 Cidades de MT",
+      bio: "Conta Administrativa Master com controle total de todas as lojas credenciadas, edição de textos, fotos oficiais das lojas, veículos e agendamentos VIP.",
+      loginEmail: "admin@mtcar.com",
+      captadorName: "Diretoria Geral - RD"
+    };
+    state.wasAdminMasterSession = true;
+    state.lojistaDashTab = "stores";
+    state.currentStore = adminStoreSession;
+    localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(adminStoreSession));
+    closeLojistaLoginModal();
+    renderLojistaDashboard();
+    showToast("👑 Bem-vindo, RD! Acesso Admin Master com todas as lojas liberado!", "emerald");
+  }
+
   function quickLoginStore(storeId) {
     loadStateFromStorage();
     const found = (state.partnerStores || []).find((s) => s.id === storeId);
     if (!found) return;
+    if (state.currentStore && state.currentStore.isAdminMaster) {
+      state.wasAdminMasterSession = true;
+    }
     state.currentStore = found;
     localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(found));
     closeLojistaLoginModal();
     renderLojistaDashboard();
-    showToast(`🏪 Logado no Painel Exclusivo de: ${found.name}`, "emerald");
+    showToast(`🏪 Visualizando o Painel Exclusivo de: ${found.name}`, "emerald");
   }
 
   function logoutLojista() {
     state.currentStore = null;
+    state.wasAdminMasterSession = false;
     localStorage.removeItem(STORAGE_KEYS.CURRENT_STORE);
     closeLojistaDashboard();
     showToast("🔓 Você saiu do Painel da Loja.", "amber");
@@ -2384,90 +2478,588 @@ window.MTCarsApp = (function () {
     }
   }
 
+  function setLojistaDashTab(tab) {
+    state.lojistaDashTab = tab || "stores";
+    renderLojistaDashboard();
+  }
+
+  function setLojistaAdminSearch(val) {
+    state.lojistaSearch = val || "";
+    const gridEl = document.getElementById("lojista-admin-stores-grid");
+    if (gridEl) {
+      gridEl.innerHTML = buildAdminAllStoresCardsHtml();
+      if (window.lucide) window.lucide.createIcons();
+    }
+  }
+
+  function openNewVehicleForStore(storeId) {
+    loadStateFromStorage();
+    const targetStore = (state.partnerStores || []).find((s) => s.id === storeId);
+    openSellMyCarModal();
+    if (targetStore) {
+      const elStore = document.getElementById("sell-car-store");
+      const elOwner = document.getElementById("sell-car-owner");
+      const elPhone = document.getElementById("sell-car-phone");
+      const elCity = document.getElementById("sell-car-city");
+      const elBio = document.getElementById("sell-car-store-bio");
+      if (elStore) elStore.value = targetStore.name || "";
+      if (elOwner) elOwner.value = targetStore.owner || "";
+      if (elPhone) elPhone.value = targetStore.whatsapp || "";
+      if (elCity && targetStore.city) elCity.value = targetStore.city;
+      if (elBio) elBio.value = targetStore.bio || "";
+    }
+  }
+
+  function buildAdminAllStoresCardsHtml() {
+    const stores = Array.isArray(state.partnerStores) ? state.partnerStores : [];
+    const vehicles = Array.isArray(state.vehicles) ? state.vehicles : [];
+    const appointments = Array.isArray(state.appointments) ? state.appointments : [];
+    const q = (state.lojistaSearch || "").trim().toLowerCase();
+
+    const filtered = stores.filter((st) => {
+      if (!q) return true;
+      const hay = `${st.name} ${st.city} ${st.region} ${st.owner} ${st.loginEmail} ${st.bio}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (!filtered.length) {
+      return `
+        <div class="col-span-full p-10 rounded-2xl bg-zinc-950 border border-dashed border-zinc-700 text-center space-y-2">
+          <p class="text-sm font-bold text-white">Nenhuma loja parceira encontrada para "${state.lojistaSearch}".</p>
+          <button type="button" onclick="MTCarsApp.setLojistaAdminSearch(''); if(document.getElementById('lojista-admin-search')) document.getElementById('lojista-admin-search').value='';"
+            class="px-4 py-2 rounded-xl bg-blue-700 text-white keep-white-text font-bold text-xs">Limpar Busca</button>
+        </div>
+      `;
+    }
+
+    return filtered
+      .map((st) => {
+        const storeVehicles = vehicles.filter((v) => (v.garageName || "").toLowerCase() === (st.name || "").toLowerCase());
+        const storeAppts = appointments.filter((a) => (a.garageName || "").toLowerCase() === (st.name || "").toLowerCase());
+        const initials = (st.name || "MT").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        const extraPhotosCount = Array.isArray(st.storePhotos) ? st.storePhotos.length : 0;
+        const totalPhotos = (st.coverImage ? 1 : 0) + extraPhotosCount;
+        const escName = (st.name || "").replace(/'/g, "\\'");
+
+        return `
+          <div class="rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800 hover:border-blue-500/60 transition flex flex-col justify-between shadow-lg">
+            <div>
+              <!-- Banner / Fachada da Loja -->
+              <div class="relative h-32 w-full overflow-hidden section-dark-band ${
+                st.coverImage ? "bg-slate-950" : "bg-gradient-to-br from-[#041536] via-[#0038A8] to-[#047857]"
+              }">
+                ${
+                  st.coverImage
+                    ? `<img src="${st.coverImage}" alt="Fachada ${st.name}" class="w-full h-full object-cover cursor-pointer" onclick="MTCarsApp.openStorePhotoLightbox('${escName}', 0)" />
+                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent pointer-events-none"></div>`
+                    : `<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at 20% 25%, #f59e0b 0, transparent 45%), radial-gradient(circle at 85% 75%, #10b981 0, transparent 45%);"></div>
+                       <div class="absolute inset-0 flex items-center justify-center opacity-20 pointer-events-none">
+                         <span class="text-xs font-black uppercase tracking-widest text-white">Sem foto da fachada — clique em Editar</span>
+                       </div>`
+                }
+                <div class="absolute top-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase shadow">
+                    📍 ${st.city || "Cuiabá"} - MT
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    ${
+                      totalPhotos > 0
+                        ? `<button type="button" onclick="MTCarsApp.openStorePhotoLightbox('${escName}', 0)" class="px-2 py-0.5 rounded-full bg-black/75 text-white keep-white-text text-[10px] font-bold border border-white/20">📸 ${totalPhotos}</button>`
+                        : ""
+                    }
+                    <span class="px-2 py-0.5 rounded-full bg-black/75 text-amber-300 text-[10px] font-black border border-amber-400/30">★ ${st.rating || "4.9"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Corpo da Loja -->
+              <div class="p-4 pt-0 space-y-3">
+                <div class="flex items-end gap-3 -mt-6 relative z-10">
+                  ${
+                    st.logoImage
+                      ? `<img src="${st.logoImage}" alt="Logo ${st.name}" class="w-14 h-14 rounded-2xl object-cover border-2 border-white bg-white shadow-lg shrink-0" />`
+                      : `<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 border-2 border-white flex items-center justify-center text-white keep-white-text font-black text-base shadow-lg shrink-0">
+                           ${initials}
+                         </div>`
+                  }
+                  <div class="min-w-0 pb-0.5">
+                    <h4 class="font-editorial text-base font-black text-white truncate">${st.name}</h4>
+                    <p class="text-[11px] text-zinc-400 truncate">${st.region || st.city + " - MT"} • ${st.years || "Parceira MT Car"}</p>
+                  </div>
+                </div>
+
+                <!-- Texto de Apresentação (Editável) -->
+                <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-black uppercase text-amber-400">📝 Texto na Vitrine e nos Carros</span>
+                    <button type="button" onclick="MTCarsApp.openEditStoreModal('${st.id}')" class="text-[10px] font-extrabold text-blue-400 hover:underline">
+                      Editar texto →
+                    </button>
+                  </div>
+                  <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3">${st.bio || "Sem descrição cadastrada."}</p>
+                </div>
+
+                <!-- Dados e Credenciais -->
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="p-2.5 rounded-xl bg-blue-950/35 border border-blue-500/30">
+                    <span class="text-[10px] font-bold text-amber-400 block">🔑 Login & Senha</span>
+                    <div class="font-mono text-white truncate font-bold">${st.loginEmail}</div>
+                    <div class="font-mono text-emerald-400 font-black">Senha: ${st.password}</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                    <span class="text-[10px] font-bold text-zinc-400 block">👤 Responsável</span>
+                    <div class="text-white font-bold truncate">${st.owner}</div>
+                    <div class="font-mono text-emerald-400 truncate">${st.whatsapp}</div>
+                  </div>
+                </div>
+
+                <!-- Resumo de Estoque & Visitas -->
+                <div class="flex items-center justify-between gap-2 text-[11px] px-1">
+                  <span class="font-bold text-blue-400">🚗 ${storeVehicles.length} ${storeVehicles.length === 1 ? "veículo" : "veículos"}</span>
+                  <span class="font-bold text-amber-400">📅 ${storeAppts.length} visitas VIP</span>
+                  <span class="font-bold text-emerald-400">🖼️ ${totalPhotos} fotos loja</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ações Executivas 1 Clique -->
+            <div class="p-3.5 pt-2.5 border-t border-zinc-800 space-y-2">
+              <button
+                type="button"
+                onclick="MTCarsApp.openEditStoreModal('${st.id}')"
+                class="w-full py-2.5 px-3 rounded-xl btn-premium-gold font-black text-xs shadow transition flex items-center justify-center gap-1.5"
+              >
+                <span>✏️ Editar Textos, Dados & Fotos da Loja</span>
+              </button>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  onclick="MTCarsApp.openNewVehicleForStore('${st.id}')"
+                  class="py-2 px-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-bold text-[11px] transition text-center"
+                >
+                  ➕ Carro
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsAdmin.sendStoreCredentialsWhatsApp('${st.id}')"
+                  class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white keep-white-text font-bold text-[11px] transition text-center"
+                >
+                  📲 Whats
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.quickLoginStore('${st.id}')"
+                  class="py-2 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-[11px] transition text-center"
+                >
+                  👁️ Entrar
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderLojistaDashboard() {
     loadStateFromStorage();
     const st = state.currentStore;
     if (!st) return;
 
+    // Atualiza referência da loja individual caso tenha sido editada
+    if (!st.isAdminMaster) {
+      const fresh = (state.partnerStores || []).find((s) => s.id === st.id);
+      if (fresh) {
+        state.currentStore = fresh;
+      }
+    }
+    const activeStore = state.currentStore;
+
     const modal = document.getElementById("lojista-dashboard-modal");
     const content = document.getElementById("lojista-dashboard-content");
     if (!modal || !content) return;
 
-    const myVehicles = st.isAdminMaster
+    const allStores = Array.isArray(state.partnerStores) ? state.partnerStores : [];
+    const myVehicles = activeStore.isAdminMaster
       ? (state.vehicles || [])
       : (state.vehicles || []).filter(
-          (v) => (v.garageName || "").toLowerCase() === st.name.toLowerCase()
+          (v) => (v.garageName || "").toLowerCase() === (activeStore.name || "").toLowerCase()
         );
-    const myAppointments = st.isAdminMaster
+    const myAppointments = activeStore.isAdminMaster
       ? (state.appointments || [])
       : (state.appointments || []).filter(
-          (a) => (a.garageName || "").toLowerCase() === st.name.toLowerCase()
+          (a) => (a.garageName || "").toLowerCase() === (activeStore.name || "").toLowerCase()
         );
+
+    // =====================================================================
+    // MODO 1: VISÃO EXECUTIVA ADMIN MASTER (RD VÊ E EDITA TODAS AS LOJAS!)
+    // =====================================================================
+    if (activeStore.isAdminMaster) {
+      const activeTab = state.lojistaDashTab || "stores";
+
+      content.innerHTML = `
+        <div class="space-y-5">
+          <!-- Hero Executivo Admin Master -->
+          <div class="section-dark-band rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-[#041536] via-[#0038A8] to-[#047857] border border-white/15 shadow-2xl space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl font-black shadow-xl shrink-0">
+                  👑
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">
+                      ADMIN MASTER • GESTÃO TOTAL
+                    </span>
+                    <span class="text-xs font-mono text-blue-100">${activeStore.loginEmail}</span>
+                  </div>
+                  <h3 class="font-editorial text-xl sm:text-2xl font-black text-white mt-0.5">
+                    Central Executiva de Lojistas — MT Car
+                  </h3>
+                  <p class="text-xs text-blue-100 mt-0.5">
+                    RD, aqui você visualiza <strong>todas as lojas parceiras ao mesmo tempo</strong>, edita textos de apresentação, sobe fotos da fachada/logo/pátio e gerencia o estoque geral.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="MTCarsAdmin.openNewStoreModal()"
+                  class="btn-premium-gold px-4 py-2.5 rounded-xl font-black text-xs shadow-lg transition"
+                >
+                  🏪 + Nova Loja Parceira
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.openSellMyCarModal()"
+                  class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow transition"
+                >
+                  ➕ Novo Veículo
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.closeLojistaDashboard(); MTCarsApp.switchViewMode('admin');"
+                  class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white keep-white-text font-bold text-xs transition"
+                >
+                  ⚡ Painel Diretoria
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.logoutLojista()"
+                  class="px-3 py-2.5 rounded-xl bg-black/30 hover:bg-black/50 border border-white/20 text-white keep-white-text font-bold text-xs transition"
+                >
+                  🚪 Sair
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.closeLojistaDashboard()"
+                  class="px-3 py-2.5 rounded-xl bg-black/30 hover:bg-black/50 border border-white/20 text-white keep-white-text font-bold text-xs transition"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- KPIs Gerais da Rede -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 rounded-xl bg-black/25 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-blue-100 block">🏪 Lojas Parceiras Credenciadas</span>
+                <strong class="font-editorial text-2xl font-black text-white">${allStores.length} lojas em MT</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/25 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-emerald-200 block">🚗 Estoque Total na Rede</span>
+                <strong class="font-editorial text-2xl font-black text-white">${myVehicles.length} veículos</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/25 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-amber-200 block">📅 Visitas VIP Agendadas</span>
+                <strong class="font-editorial text-2xl font-black text-amber-300">${myAppointments.length} agendamentos</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Abas da Central Executiva -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="MTCarsApp.setLojistaDashTab('stores')"
+                class="px-4 py-2 rounded-xl text-xs font-black transition ${
+                  activeTab === "stores"
+                    ? "bg-blue-700 text-white keep-white-text shadow-lg"
+                    : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500"
+                }"
+              >
+                🏪 Todas as Lojas Parceiras (${allStores.length})
+              </button>
+              <button
+                type="button"
+                onclick="MTCarsApp.setLojistaDashTab('vehicles')"
+                class="px-4 py-2 rounded-xl text-xs font-black transition ${
+                  activeTab === "vehicles"
+                    ? "bg-blue-700 text-white keep-white-text shadow-lg"
+                    : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500"
+                }"
+              >
+                🚗 Estoque Geral da Rede (${myVehicles.length})
+              </button>
+              <button
+                type="button"
+                onclick="MTCarsApp.setLojistaDashTab('appointments')"
+                class="px-4 py-2 rounded-xl text-xs font-black transition ${
+                  activeTab === "appointments"
+                    ? "bg-blue-700 text-white keep-white-text shadow-lg"
+                    : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-blue-500"
+                }"
+              >
+                📅 Visitas VIP (${myAppointments.length})
+              </button>
+            </div>
+
+            ${
+              activeTab === "stores"
+                ? `<div class="w-full sm:w-72">
+                     <input
+                       id="lojista-admin-search"
+                       type="text"
+                       value="${(state.lojistaSearch || "").replace(/"/g, "&quot;")}"
+                       oninput="MTCarsApp.setLojistaAdminSearch(this.value)"
+                       placeholder="🔍 Buscar loja, cidade ou dono..."
+                       class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3.5 py-2 text-xs text-white focus:border-blue-500 outline-none"
+                     />
+                   </div>`
+                : ""
+            }
+          </div>
+
+          <!-- Conteúdo da Aba Selecionada -->
+          ${
+            activeTab === "stores"
+              ? `<div id="lojista-admin-stores-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                   ${buildAdminAllStoresCardsHtml()}
+                 </div>`
+              : activeTab === "vehicles"
+              ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                   ${myVehicles
+                     .map(
+                       (v) => `
+                       <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center gap-3.5">
+                         <img src="${v.image}" class="w-28 h-20 rounded-xl object-cover border border-zinc-700 shrink-0" alt="${v.title}" />
+                         <div class="min-w-0 flex-1 space-y-1">
+                           <div class="flex flex-wrap items-center gap-1.5">
+                             <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-black">🏪 ${v.garageName}</span>
+                             <span class="text-[10px] font-mono text-zinc-400">${v.ref}</span>
+                             <span class="px-2 py-0.5 rounded text-[10px] font-black ${
+                               v.status === "Vendido"
+                                 ? "bg-emerald-500 text-zinc-950"
+                                 : "bg-blue-700 text-white keep-white-text"
+                             }">${v.status}</span>
+                           </div>
+                           <div class="text-sm font-extrabold text-white truncate">${v.title} (${v.year})</div>
+                           <div class="text-xs font-black text-emerald-400">${formatBRL(v.priceSale)} • 📍 ${v.city} - MT</div>
+                           <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                             <button type="button" onclick="MTCarsApp.lojistaToggleVehicleStatus('${v.id}')"
+                               class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200 transition">
+                               ${v.status === "Vendido" ? "🔄 Reativar" : "✅ Marcar Vendido"}
+                             </button>
+                             <button type="button" onclick="MTCarsApp.closeLojistaDashboard(); MTCarsApp.openVehicleDetail('${v.id}');"
+                               class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-600 text-white keep-white-text text-[11px] font-bold transition">
+                               👁️ Ver Ficha
+                             </button>
+                           </div>
+                         </div>
+                       </div>
+                     `
+                     )
+                     .join("")}
+                 </div>`
+              : `<div class="space-y-3">
+                   ${
+                     myAppointments.length === 0
+                       ? `<div class="p-8 rounded-2xl bg-zinc-950 border border-dashed border-zinc-700 text-center text-xs text-zinc-400">
+                            Nenhum agendamento VIP registrado ainda. Assim que um cliente agendar visita em qualquer loja parceira, aparecerá aqui com Protocolo #AG-XXXX.
+                          </div>`
+                       : `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${myAppointments
+                              .map(
+                                (ag) => `
+                                <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/40 text-xs space-y-1.5">
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono font-black text-amber-400">${ag.protocol}</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-black">${ag.status}</span>
+                                  </div>
+                                  <div class="text-blue-400 font-black">🏪 ${ag.garageName} (${ag.garageCity || "MT"})</div>
+                                  <div class="font-extrabold text-white">👤 ${ag.clientName} • ${ag.clientPhone}</div>
+                                  <div class="text-zinc-300 font-semibold">🚘 ${ag.vehicleTitle}</div>
+                                  <div class="text-zinc-400">🗓️ ${ag.date} • ${ag.period} • <strong>${ag.paymentIntent}</strong></div>
+                                </div>
+                              `
+                              )
+                              .join("")}
+                          </div>`
+                   }
+                 </div>`
+          }
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      if (window.lucide) window.lucide.createIcons();
+      return;
+    }
+
+    // =====================================================================
+    // MODO 2: PAINEL PREMIUM DE UMA LOJA PARCEIRA INDIVIDUAL
+    // =====================================================================
+    const initials = (activeStore.name || "MT").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    const storeImgs = [
+      ...(activeStore.coverImage ? [activeStore.coverImage] : []),
+      ...(Array.isArray(activeStore.storePhotos) ? activeStore.storePhotos : [])
+    ];
+    const escActiveName = (activeStore.name || "").replace(/'/g, "\\'");
 
     content.innerHTML = `
       <div class="space-y-5">
-        <!-- Cabeçalho da Loja Logada -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-emerald-600 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-lg">
-              🏪
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase">
-                  ✔ Acesso Exclusivo do Lojista
-                </span>
-                <span class="text-xs font-mono text-zinc-400">${st.loginEmail}</span>
-              </div>
-              <h3 class="text-xl font-black text-white">${st.name}</h3>
-              <p class="text-xs text-zinc-400">📍 ${st.region || st.city + " - MT"} • Responsável: ${st.owner} • ${st.whatsapp}</p>
-            </div>
-          </div>
+        ${
+          state.wasAdminMasterSession
+            ? `<div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/50">
+                 <span class="text-xs font-extrabold text-amber-400">
+                   👑 Modo Admin Master: você está visualizando a área exclusiva da loja <strong>${activeStore.name}</strong>.
+                 </span>
+                 <button type="button" onclick="MTCarsApp.loginAsAdminMasterStore()"
+                   class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition">
+                   ← Voltar p/ Todas as Lojas (Admin Master)
+                 </button>
+               </div>`
+            : ""
+        }
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onclick="MTCarsApp.openSellMyCarModal()"
-              class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-xs shadow transition"
-            >
-              ➕ Anunciar Novo Veículo
-            </button>
-            <button
-              type="button"
-              onclick="MTCarsApp.logoutLojista()"
-              class="px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 transition"
-            >
-              🚪 Sair da Conta
-            </button>
-            <button
-              type="button"
-              onclick="MTCarsApp.closeLojistaDashboard()"
-              class="px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300 transition"
-            >
-              ✕ Fechar
-            </button>
+        <!-- Hero Visual da Loja Logada (Com Fachada & Logo) -->
+        <div class="relative rounded-2xl overflow-hidden section-dark-band border border-white/15 shadow-2xl ${
+          activeStore.coverImage ? "bg-slate-950" : "bg-gradient-to-br from-[#041536] via-[#0038A8] to-[#047857]"
+        }">
+          ${
+            activeStore.coverImage
+              ? `<img src="${activeStore.coverImage}" alt="Fachada ${activeStore.name}" class="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none" />
+                 <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/60 pointer-events-none"></div>`
+              : ""
+          }
+          <div class="relative z-10 p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                ${
+                  activeStore.logoImage
+                    ? `<img src="${activeStore.logoImage}" alt="Logo ${activeStore.name}" class="w-16 h-16 rounded-2xl object-cover border-2 border-white bg-white shadow-xl shrink-0" />`
+                    : `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 border-2 border-white/80 flex items-center justify-center text-white keep-white-text text-xl font-black shadow-xl shrink-0">
+                         ${initials}
+                       </div>`
+                }
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase">
+                      ✔ Loja Parceira Verificada MT Car
+                    </span>
+                    <span class="text-xs font-mono text-blue-100">${activeStore.loginEmail}</span>
+                  </div>
+                  <h3 class="font-editorial text-xl sm:text-2xl font-black text-white mt-0.5">${activeStore.name}</h3>
+                  <p class="text-xs text-blue-100">
+                    📍 ${activeStore.region || activeStore.city + " - MT"} • ⭐ ${activeStore.rating || "4.9"} • ${activeStore.years || "Parceira MT"} • 👤 ${activeStore.owner}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="MTCarsApp.openEditStoreModal('${activeStore.id}')"
+                  class="btn-premium-gold px-4 py-2.5 rounded-xl font-black text-xs shadow-lg transition"
+                >
+                  ✏️ Editar Textos & Fotos da Loja
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.openSellMyCarModal()"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow transition"
+                >
+                  ➕ Anunciar Veículo
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.logoutLojista()"
+                  class="px-3 py-2.5 rounded-xl bg-black/35 hover:bg-black/55 border border-white/20 text-xs font-bold text-white keep-white-text transition"
+                >
+                  🚪 Sair
+                </button>
+                <button
+                  type="button"
+                  onclick="MTCarsApp.closeLojistaDashboard()"
+                  class="px-3 py-2.5 rounded-xl bg-black/35 hover:bg-black/55 border border-white/20 text-xs font-bold text-white keep-white-text transition"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- KPIs Exclusivos da Loja -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-blue-100 block">🚗 Meus Veículos na Vitrine</span>
+                <strong class="font-editorial text-2xl font-black text-white">${myVehicles.length} veículo(s)</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-amber-200 block">📅 Visitas VIP Agendadas</span>
+                <strong class="font-editorial text-2xl font-black text-amber-300">${myAppointments.length} cliente(s)</strong>
+              </div>
+              <div class="p-3.5 rounded-xl bg-black/30 border border-white/15 backdrop-blur-sm">
+                <span class="text-[10px] font-bold uppercase text-emerald-200 block">👤 Cooperado Responsável</span>
+                <strong class="text-sm font-black text-white block mt-1">${activeStore.captadorName || "Equipe MT Car"}</strong>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- KPIs Exclusivos da Loja -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800">
-            <span class="text-[11px] font-bold uppercase text-zinc-400 block">🚗 Meus Veículos na MT Car</span>
-            <strong class="text-2xl font-black text-white">${myVehicles.length} veículo(s)</strong>
+        <!-- Bloco Apresentação & Galeria de Fotos da Loja -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase text-amber-400">📝 Texto de Apresentação da Sua Loja na Vitrine</span>
+              <button type="button" onclick="MTCarsApp.openEditStoreModal('${activeStore.id}')"
+                class="text-xs font-extrabold text-blue-400 hover:underline">✏️ Editar texto completo</button>
+            </div>
+            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">${activeStore.bio || "Nenhum texto de apresentação cadastrado ainda."}</p>
           </div>
-          <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/40">
-            <span class="text-[11px] font-bold uppercase text-amber-400 block">📅 Visitas VIP Agendadas p/ Loja</span>
-            <strong class="text-2xl font-black text-amber-400">${myAppointments.length} cliente(s)</strong>
-          </div>
-          <div class="p-4 rounded-2xl bg-zinc-950 border border-emerald-500/40">
-            <span class="text-[11px] font-bold uppercase text-emerald-400 block">👤 Cooperado Responsável</span>
-            <strong class="text-base font-black text-emerald-400 block mt-1">${st.captadorName || "Equipe MT Car"}</strong>
+
+          <div class="lg:col-span-5 p-4 rounded-2xl bg-zinc-950 border border-emerald-500/35 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase text-emerald-400">📸 Fotos da Loja (${storeImgs.length})</span>
+              <button type="button" onclick="MTCarsApp.openEditStoreModal('${activeStore.id}')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-[11px] transition">
+                + Subir Fotos
+              </button>
+            </div>
+            ${
+              storeImgs.length > 0
+                ? `<div class="flex gap-2 overflow-x-auto pb-1">
+                     ${storeImgs
+                       .map(
+                         (imgUrl, idx) => `
+                         <button type="button" onclick="MTCarsApp.openStorePhotoLightbox('${escActiveName}', ${idx})"
+                           class="w-20 h-14 rounded-xl overflow-hidden border border-zinc-700 hover:border-amber-400 shrink-0 transition">
+                           <img src="${imgUrl}" class="w-full h-full object-cover" alt="Foto loja ${idx + 1}" />
+                         </button>
+                       `
+                       )
+                       .join("")}
+                   </div>`
+                : `<p class="text-xs text-zinc-400">Adicione a foto da fachada, a logo e fotos do pátio para gerar ainda mais confiança na Vitrine MT Car!</p>`
+            }
           </div>
         </div>
 
         <!-- Bloco 1: Visitas Agendadas pela MT Car na Minha Loja -->
         <div class="p-4 rounded-2xl bg-zinc-950 border border-amber-500/40 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-sm font-black text-amber-400">📅 Clientes Agendados pela MT Car para Visitar Sua Loja</h4>
             <span class="text-[11px] text-zinc-400">Negociação e fechamento direto com sua equipe</span>
           </div>
@@ -2493,7 +3085,7 @@ window.MTCarsApp = (function () {
         <!-- Bloco 2: Meus Veículos Anunciados -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
-            <h4 class="text-sm font-black text-white">🚗 Estoque Anunciado de ${st.name}</h4>
+            <h4 class="text-sm font-black text-white">🚗 Estoque Anunciado de ${activeStore.name}</h4>
             <span class="text-[11px] text-zinc-400">Apenas os carros da sua loja aparecem aqui</span>
           </div>
           ${
@@ -2536,22 +3128,258 @@ window.MTCarsApp = (function () {
                 </div>`
           }
         </div>
-
-        <!-- Bloco 3: Apresentação / Bio da Minha Loja (aparece nos meus anúncios) -->
-        <form onsubmit="MTCarsApp.lojistaSaveStoreBio(event)" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2.5">
-          <label class="text-xs font-extrabold text-amber-400 block">
-            📝 Texto de Apresentação da Sua Loja (Aparece na ficha de todos os seus carros)
-          </label>
-          <textarea id="lojista-edit-bio" rows="2" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-2.5 text-xs text-white">${st.bio || ""}</textarea>
-          <div class="flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white keep-white-text font-extrabold text-xs transition">
-              💾 Atualizar Texto da Minha Loja
-            </button>
-          </div>
-        </form>
       </div>
     `;
 
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    if (window.lucide) window.lucide.createIcons();
+  }
+
+  // =========================================================================
+  // MODAL DE EDIÇÃO COMPLETA DE LOJA PARCEIRA (TEXTOS, CREDENCIAIS E FOTOS)
+  // =========================================================================
+  function openEditStoreModal(storeId) {
+    loadStateFromStorage();
+    const store = (state.partnerStores || []).find((s) => s.id === storeId);
+    if (!store) {
+      showToast("⚠️ Loja não encontrada para edição.", "amber");
+      return;
+    }
+
+    const citySel = document.getElementById("edit-store-city");
+    if (citySel && state.cities?.length) {
+      citySel.innerHTML = state.cities.map((c) => `<option value="${c}">${c} - MT</option>`).join("");
+    }
+
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val ?? "";
+    };
+
+    setVal("edit-store-id", store.id);
+    setVal("edit-store-name", store.name || "");
+    setVal("edit-store-owner", store.owner || "");
+    setVal("edit-store-phone", store.whatsapp || "");
+    setVal("edit-store-city", store.city || "Cuiabá");
+    setVal("edit-store-years", store.years || "Parceira Verificada MT Car");
+    setVal("edit-store-region", store.region || `${store.city || "Cuiabá"} - MT`);
+    setVal("edit-store-rating", store.rating || "4.9");
+    setVal("edit-store-bio", store.bio || "");
+    setVal("edit-store-email", store.loginEmail || "");
+    setVal("edit-store-password", store.password || "MT2026");
+
+    const titleEl = document.getElementById("edit-store-modal-title");
+    if (titleEl) titleEl.textContent = `✏️ Editando: ${store.name}`;
+
+    ["edit-store-cover-file", "edit-store-logo-file", "edit-store-gallery-files"].forEach((id) => {
+      const inp = document.getElementById(id);
+      if (inp) inp.value = "";
+    });
+
+    state.editingStoreMedia = {
+      coverImage: store.coverImage || "",
+      logoImage: store.logoImage || "",
+      storePhotos: Array.isArray(store.storePhotos) ? [...store.storePhotos] : []
+    };
+    renderEditStoreMediaPreviews();
+
+    const modal = document.getElementById("edit-store-modal");
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  }
+
+  function closeEditStoreModal() {
+    const modal = document.getElementById("edit-store-modal");
+    if (modal) {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+  }
+
+  function renderEditStoreMediaPreviews() {
+    const media = state.editingStoreMedia || { coverImage: "", logoImage: "", storePhotos: [] };
+
+    const coverPrev = document.getElementById("edit-store-cover-preview");
+    if (coverPrev) {
+      coverPrev.innerHTML = media.coverImage
+        ? `<div class="relative w-full h-full">
+             <img src="${media.coverImage}" class="w-full h-full object-cover" alt="Fachada" />
+             <button type="button" onclick="MTCarsApp.removeEditStoreMedia('cover')"
+               class="absolute top-1 right-1 px-2 py-0.5 rounded bg-black/80 text-white keep-white-text text-[10px] font-black">✕ Remover</button>
+           </div>`
+        : `<span class="text-[11px] text-zinc-500">Sem foto de fachada</span>`;
+    }
+
+    const logoPrev = document.getElementById("edit-store-logo-preview");
+    if (logoPrev) {
+      logoPrev.innerHTML = media.logoImage
+        ? `<div class="relative w-full h-full flex items-center justify-center p-1 bg-zinc-900">
+             <img src="${media.logoImage}" class="max-h-full max-w-full object-contain rounded-lg" alt="Logo" />
+             <button type="button" onclick="MTCarsApp.removeEditStoreMedia('logo')"
+               class="absolute top-1 right-1 px-2 py-0.5 rounded bg-black/80 text-white keep-white-text text-[10px] font-black">✕</button>
+           </div>`
+        : `<span class="text-[11px] text-zinc-500">Sem logo enviada</span>`;
+    }
+
+    const galPrev = document.getElementById("edit-store-gallery-preview");
+    if (galPrev) {
+      if (!media.storePhotos.length) {
+        galPrev.innerHTML = `<span class="col-span-full text-[11px] text-zinc-500">Nenhuma foto extra do pátio/showroom adicionada ainda.</span>`;
+      } else {
+        galPrev.innerHTML = media.storePhotos
+          .map(
+            (url, idx) => `
+            <div class="relative h-16 rounded-xl overflow-hidden border border-zinc-700 bg-zinc-950">
+              <img src="${url}" class="w-full h-full object-cover" alt="Pátio ${idx + 1}" />
+              <button type="button" onclick="MTCarsApp.removeEditStoreMedia('gallery', ${idx})"
+                class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 text-white keep-white-text text-[10px] font-black flex items-center justify-center">✕</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+  }
+
+  function removeEditStoreMedia(fieldType, index) {
+    if (!state.editingStoreMedia) return;
+    if (fieldType === "cover") state.editingStoreMedia.coverImage = "";
+    if (fieldType === "logo") state.editingStoreMedia.logoImage = "";
+    if (fieldType === "gallery" && typeof index === "number") {
+      state.editingStoreMedia.storePhotos.splice(index, 1);
+    }
+    renderEditStoreMediaPreviews();
+  }
+
+  async function handleStoreImageUpload(inputEl, fieldType) {
+    const files = Array.from(inputEl?.files || []);
+    if (!files.length) return;
+
+    if (!state.editingStoreMedia) {
+      state.editingStoreMedia = { coverImage: "", logoImage: "", storePhotos: [] };
+    }
+
+    try {
+      if (fieldType === "cover") {
+        const dataUrl = await compressImageFileToDataUrl(files[0], 1100, 0.8);
+        state.editingStoreMedia.coverImage = dataUrl;
+        showToast("📸 Foto da fachada carregada! Clique em Salvar para publicar.", "emerald");
+      } else if (fieldType === "logo") {
+        const dataUrl = await compressImageFileToDataUrl(files[0], 480, 0.85);
+        state.editingStoreMedia.logoImage = dataUrl;
+        showToast("🏷️ Logo da loja carregada! Clique em Salvar para publicar.", "emerald");
+      } else if (fieldType === "gallery") {
+        const remainingSlots = Math.max(0, 6 - state.editingStoreMedia.storePhotos.length);
+        const batch = files.slice(0, remainingSlots || 6);
+        if (remainingSlots === 0) state.editingStoreMedia.storePhotos = [];
+        for (const f of batch) {
+          const dataUrl = await compressImageFileToDataUrl(f, 960, 0.78);
+          state.editingStoreMedia.storePhotos.push(dataUrl);
+        }
+        state.editingStoreMedia.storePhotos = state.editingStoreMedia.storePhotos.slice(0, 6);
+        showToast(`🖼️ ${batch.length} foto(s) do pátio adicionadas! Clique em Salvar.`, "emerald");
+      }
+      renderEditStoreMediaPreviews();
+    } catch (err) {
+      showToast("⚠️ Erro ao processar imagem. Tente outra foto JPG/PNG.", "amber");
+    }
+  }
+
+  function submitEditStoreForm(e) {
+    if (e) e.preventDefault();
+    loadStateFromStorage();
+
+    const storeId = (document.getElementById("edit-store-id")?.value || "").trim();
+    const store = (state.partnerStores || []).find((s) => s.id === storeId);
+    if (!store) {
+      showToast("⚠️ Não foi possível localizar esta loja.", "amber");
+      return;
+    }
+
+    const oldName = (store.name || "").trim().toLowerCase();
+    const newName = (document.getElementById("edit-store-name")?.value || "").trim() || store.name;
+    const newOwner = (document.getElementById("edit-store-owner")?.value || "").trim() || store.owner;
+    const newPhone = (document.getElementById("edit-store-phone")?.value || "").trim() || store.whatsapp;
+    const newCity = document.getElementById("edit-store-city")?.value || store.city || "Cuiabá";
+    const newYears = (document.getElementById("edit-store-years")?.value || "").trim() || store.years || "Parceira Verificada MT Car";
+    const newRegion = (document.getElementById("edit-store-region")?.value || "").trim() || `${newCity} - MT`;
+    const newRating = (document.getElementById("edit-store-rating")?.value || "").trim() || "4.9";
+    const newBio = (document.getElementById("edit-store-bio")?.value || "").trim() || store.bio;
+    const newEmail = (document.getElementById("edit-store-email")?.value || "").trim() || store.loginEmail;
+    const newPass = (document.getElementById("edit-store-password")?.value || "").trim() || store.password;
+
+    store.name = newName;
+    store.owner = newOwner;
+    store.whatsapp = newPhone;
+    store.city = newCity;
+    store.years = newYears;
+    store.region = newRegion;
+    store.rating = newRating;
+    store.bio = newBio;
+    store.loginEmail = newEmail;
+    store.password = newPass;
+    store.coverImage = state.editingStoreMedia?.coverImage || "";
+    store.logoImage = state.editingStoreMedia?.logoImage || "";
+    store.storePhotos = Array.isArray(state.editingStoreMedia?.storePhotos) ? [...state.editingStoreMedia.storePhotos] : [];
+
+    // Sincroniza nome, texto, responsável e WhatsApp nos veículos desta loja
+    (state.vehicles || []).forEach((v) => {
+      const vGarage = (v.garageName || "").trim().toLowerCase();
+      if (vGarage === oldName || vGarage === newName.toLowerCase()) {
+        v.garageName = newName;
+        v.garageOwner = newOwner;
+        v.garageWhatsapp = newPhone;
+        v.garageBio = newBio;
+      }
+    });
+
+    if (state.currentStore && state.currentStore.id === store.id) {
+      state.currentStore = { ...store };
+      localStorage.setItem(STORAGE_KEYS.CURRENT_STORE, JSON.stringify(state.currentStore));
+    }
+
+    persistAll();
+    closeEditStoreModal();
+    renderPublicVitrine();
+    renderPublicPartnerStores();
+
+    const lojistaModal = document.getElementById("lojista-dashboard-modal");
+    if (lojistaModal && !lojistaModal.classList.contains("hidden")) {
+      renderLojistaDashboard();
+    }
+    if (window.MTCarsAdmin && state.viewMode === "admin") {
+      window.MTCarsAdmin.renderStoresTab();
+    }
+
+    showToast(`✅ Loja "${newName}" atualizada com sucesso (textos, dados e fotos publicados na Vitrine)!`, "emerald");
+  }
+
+  function openStorePhotoLightbox(storeName, startIndex = 0) {
+    loadStateFromStorage();
+    const target = (state.partnerStores || []).find(
+      (s) => (s.name || "").trim().toLowerCase() === (storeName || "").trim().toLowerCase()
+    );
+    if (!target) return;
+    const imgs = [
+      ...(target.coverImage ? [target.coverImage] : []),
+      ...(Array.isArray(target.storePhotos) ? target.storePhotos : [])
+    ];
+    if (!imgs.length) return;
+
+    lightboxState = {
+      vehicleId: null,
+      title: `🏪 ${target.name} • 📍 ${target.region || target.city + " - MT"}`,
+      images: imgs,
+      currentIndex: Math.max(0, Math.min(startIndex, imgs.length - 1)),
+      zoomed: false
+    };
+
+    const modal = document.getElementById("fullscreen-lightbox-modal");
+    if (!modal) return;
+    renderLightboxSlide();
     modal.classList.remove("hidden");
     modal.classList.add("flex");
   }
@@ -3466,10 +4294,20 @@ window.MTCarsApp = (function () {
     openLojistaLoginModal,
     closeLojistaLoginModal,
     submitLojistaLogin,
+    loginAsAdminMasterStore,
     quickLoginStore,
     logoutLojista,
     renderLojistaDashboard,
     closeLojistaDashboard,
+    setLojistaDashTab,
+    setLojistaAdminSearch,
+    openNewVehicleForStore,
+    openEditStoreModal,
+    closeEditStoreModal,
+    handleStoreImageUpload,
+    removeEditStoreMedia,
+    submitEditStoreForm,
+    openStorePhotoLightbox,
     lojistaToggleVehicleStatus,
     lojistaSaveStoreBio,
     compressImageFileToDataUrl
